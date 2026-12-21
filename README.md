@@ -9,7 +9,10 @@ A full-stack (MERN) ordering system for custom fruit platter designs.
 Unlike a classic shop, the price of a custom platter depends on the fruits, size, delivery date and extras,
 so customers **request a quote**, an admin prices it, and the customer pays only after accepting it.
 
-<!-- DEMO: drag a 20–40s screen recording here on github.com (browse → configure a platter → request a quote → admin sends a quote → customer accepts) -->
+<p align="center">
+  <img src="docs/demo.gif" alt="Customer configures a platter and requests a quote; the admin prices it; the customer accepts" width="900">
+</p>
+<p align="center"><sub>Demo with Hebrew and English subtitles · <a href="docs/demo.webm">sharper video (webm)</a></sub></p>
 
 ## Features
 
