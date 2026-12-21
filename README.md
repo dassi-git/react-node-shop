@@ -1,286 +1,131 @@
-# 🛒 react-node-shop
+# react-node-shop – Fruit Platter Ordering System
 
-A learning-focused e-commerce application built with the MERN stack, with server-side validation, authentication, payment integrations, and operational safeguards. Review the production checklist before deployment.
+[![CI](https://github.com/dassi-git/react-node-shop/actions/workflows/ci.yml/badge.svg)](https://github.com/dassi-git/react-node-shop/actions/workflows/ci.yml)
+![React](https://img.shields.io/badge/React-18-61DAFB)
+![Node.js](https://img.shields.io/badge/Node.js-Express_5-339933)
+![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248)
 
-## 🌟 Key Features
+A full-stack (MERN) ordering system for custom fruit platter designs.
+Unlike a classic shop, the price of a custom platter depends on the fruits, size, delivery date and extras,
+so customers **request a quote**, an admin prices it, and the customer pays only after accepting it.
 
-### Security & Authentication
-- 🔐 JWT Authentication with 24-hour expiration
-- 🛡️ Rate Limiting on sensitive endpoints
-- 🔒 bcrypt Password Hashing
-- 🚫 Role-based Access Control (Admin/User)
-- 🛡️ Helmet.js security headers
-- ⚡ Try-catch error handling on all async operations
+<!-- DEMO: drag a 20–40s screen recording here on github.com (browse → configure a platter → request a quote → admin sends a quote → customer accepts) -->
 
-### User Management
-- User Registration & Login
-- Profile Management
-- Password Reset via Email
-- Admin Panel
-- Role-based Permissions
+## Features
 
-### Product & Shopping
-- Product CRUD Operations
-- Image Upload & Storage
-- Stock Management
-- Dynamic Shopping Basket
-- Real-time Stock Validation
+**Customers**
+- Product catalog with filtering, product pages and configurable options (fruit selection, size, extras)
+- Basket kept on the server, quote requests, order history and status tracking
+- Accept or reject quotes, then pay (Stripe Checkout, test mode)
+- Registration, login, profile and password reset by email
 
-### Advanced Features
-- 📝 Winston Logger
-- 🎯 Centralized Constants
-- 📧 Email Notifications
-- 🔄 RESTful API
-- ⚡ Optimized Queries
+**Admins**
+- Product, bundle and user management, with image upload
+- Quote management: price incoming requests and send quotes
+- Order management with a full status history
+- Seasonal fruit management – which fruits are available, and their price adjustment, by date range
 
-## 🛠️ Tech Stack
+## Order flow
 
-**Frontend:** React 18.3, Redux Toolkit, RTK Query, PrimeReact
-**Backend:** Node.js, Express 5, MongoDB, Mongoose  
-**Security:** JWT, bcrypt, express-rate-limit, helmet  
-**Logging:** Winston  
-**Email:** Nodemailer
+```mermaid
+flowchart LR
+    A[Customer configures<br/>a platter] --> B[quote_requested]
+    B -->|admin prices it| C[quote_sent]
+    C -->|customer accepts| D[quote_accepted]
+    C -->|customer rejects| X[quote_rejected]
+    D --> E[payment_pending]
+    E -->|Stripe webhook verified| F[paid]
+    F --> G[preparing] --> H[in_delivery] --> I[completed]
+```
 
-## ⚙️ Installation
+## Engineering highlights
 
-### Prerequisites
-- Node.js 18+
-- MongoDB 6+ (local or hosted)
-- Gmail account with an app password (only if email features are enabled)
+- **Server-side pricing** – unit prices come from the database, never from the browser, so a customer cannot change the price of an order.
+- **Atomic stock reservation** – stock is reserved with a single conditional update (`quantity >= requested`), so two parallel orders cannot sell the last unit twice. If creating the order fails, the stock is returned.
+- **Authentication** – JWT in an HttpOnly cookie (`Secure` and `SameSite=Strict` in production), CSRF protection for state-changing requests, and the admin role re-checked against the database on every admin request.
+- **Access control** – users cannot read or change other users' orders, baskets or payments. Automated tests cover this.
+- **Abuse protection** – separate rate limits for login (5 per 15 min), registration, password reset and payments.
+- **Password reset** – one-time random token, stored hashed (SHA-256), valid for one hour; the response is the same whether or not the email exists.
+- **Hardening** – Helmet, CORS allow-list, request size limit, upload type and size checks, error details hidden in production.
+- **Payments** – Stripe webhook signatures are verified before an order is marked as paid.
+- **Logging** – Winston, with `GET /health` (process) and `GET /ready` (database) endpoints.
 
-### Setup
+## Tests
 
-**1. Clone & Install**
+Server tests use Node's built-in test runner with an in-memory MongoDB, so they need no setup:
+
+```bash
+cd server
+npm test
+```
+
+They cover authorization, orders and stock, quotes, payments (including the webhook), failure cases, upload validation and a full end-to-end flow. Results and the cases behind each fix are documented in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md).
+
+## Getting started
+
+Requirements: Node.js 18+ and MongoDB (local, or a free MongoDB Atlas cluster).
+
 ```bash
 git clone https://github.com/dassi-git/react-node-shop.git
 cd react-node-shop
 
-# Server
-cd server
-npm install
+cd server && npm install
+cp .env.example .env        # fill in the values
+npm run dev                 # http://localhost:8888
 
-# Client
-cd ../client
-npm install
+# in a second terminal
+cd client && npm install
+cp .env.example .env
+npm start                   # http://localhost:3000
 ```
-
-**2. Configure Environment**
 
 `server/.env`:
-```env
-DATABASE_URI=mongodb://localhost:27017/ecommerce
-ACCESS_TOKEN_SECRET=your-super-secret-key
-PORT=8888
-EMAIL_USER=your-email@gmail.com
-EMAIL_PASSWORD=your-gmail-app-password
-CLIENT_URL=http://localhost:3000
-NODE_ENV=development
-```
 
-Start MongoDB before starting the server. The server exposes `GET /health` for
-process health and `GET /ready` for MongoDB readiness.
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URI` | MongoDB connection string |
+| `ACCESS_TOKEN_SECRET` | JWT signing secret |
+| `PORT` | Server port (default 8888) |
+| `CLIENT_URL` | Allowed CORS origin |
+| `EMAIL_USER`, `EMAIL_PASSWORD` | Gmail app password, only for password-reset emails |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Optional, for Stripe test payments |
 
-`client/.env`:
-```env
-REACT_APP_API_URL=http://localhost:8888
-REACT_APP_API_BASE_URL=http://localhost:8888/api/
-```
+To get an admin account, register a user with the username `admin`, then run `node scripts/promoteUser.js` from the `server` folder.
 
-For deployment, copy `server/.env.production.example` to `server/.env.production`
-and `client/.env.production.example` to `client/.env.production`, then replace
-every placeholder with production values from the deployment secret store. Set
-`NODE_ENV=production` before running `npm run start:production` in `server`.
-Production loads only `.env.production`, requires a managed MongoDB URI, and
-never falls back to the in-memory database. The current customer payment flow
-is manual; Stripe and PayPal configuration remains available for a future rollout.
+## Tech stack
 
-For Stripe test payments, also configure `STRIPE_SECRET_KEY` and
-`STRIPE_WEBHOOK_SECRET` in `server/.env`. Send `checkout.session.completed`
-events to `POST /api/payment/stripe/webhook`; the server verifies the Stripe
-signature before marking an order as paid.
+**Client:** React 18, Redux Toolkit, RTK Query, React Router, PrimeReact
+**Server:** Node.js, Express 5, MongoDB, Mongoose, JWT, bcrypt, Helmet, express-rate-limit, Multer, Nodemailer, Stripe, Winston
+**Testing:** node:test, mongodb-memory-server, Jest + React Testing Library
 
-**3. Run Application**
-```bash
-# Terminal 1 - Server
-cd server
-npm run dev
+## API overview
 
-# Terminal 2 - Client
-cd client
-npm start
-```
+| Area | Main endpoints |
+|---|---|
+| Users | `POST /api/user/register`, `/login`, `/forgot-password`, `/reset-password` · `GET /api/user/profile` |
+| Products | `GET/POST/PUT/DELETE /api/product` |
+| Basket | `GET/POST/DELETE /api/basket` |
+| Orders | `POST /api/order` · `GET /api/order/my` · `POST /api/order/:id/accept-quote` · `PUT /api/order/:id/status` (admin) |
+| Quotes | `POST /api/quote` (admin) · `PUT /api/quote/:id/accept` · `PUT /api/quote/:id/reject` |
+| Payments | `POST /api/payment/stripe/checkout` · `POST /api/payment/stripe/webhook` |
+| Bundles, seasons | `/api/bundle`, `/api/fruit-season` |
 
-Access at: `http://localhost:3000`
-
-### Validation
-
-```bash
-# Server smoke tests
-cd server
-npm test
-
-# Client tests and production build
-cd ../client
-npm test -- --watchAll=false --runInBand
-npm run build
-```
-
-Health endpoints:
-
-- `GET /health` confirms that the server process is running.
-- `GET /ready` confirms that the server is connected to MongoDB.
-
-### Working With The Project
-
-For the prioritized work queue, definition of done, validation order, and a
-copy-paste prompt for the next development session, read
-[`docs/WORKFLOW.md`](docs/WORKFLOW.md).
-
-## 🔒 Security Features
-
-### Rate Limits
-- Login: 5 attempts / 15 min per IP
-- Register: 3 accounts / hour per IP
-- Password Reset: 3 attempts / 15 min per IP
-- General API: 100 requests / 15 min
-- Payment mutations: protected by a dedicated limiter
-
-### Authentication
-- JWT tokens (24h expiration)
-- bcrypt password hashing (10 rounds)
-- Secure HTTP-only cookies
-- CSRF protection for cookie-authenticated state-changing requests
-
-## 📚 API Documentation
-
-### Authentication
-```http
-POST /api/user/register    # Create account
-POST /api/user/login        # Get JWT token
-POST /api/user/forgot-password
-POST /api/user/reset-password
-```
-
-### Users (Protected)
-```http
-GET    /api/user/profile    # Current user
-GET    /api/user            # All users (Admin)
-GET    /api/user/:id        # User by ID
-PUT    /api/user/:id        # Update user
-DELETE /api/user/:id        # Delete user (Admin)
-```
-
-### Products
-```http
-GET    /api/product         # All products
-GET    /api/product/:id     # Product by ID
-POST   /api/product         # Create (Admin)
-PUT    /api/product         # Update (Admin)
-DELETE /api/product/:id     # Delete (Admin)
-```
-
-### Basket (Protected)
-```http
-GET    /api/basket          # Get user basket
-POST   /api/basket/:id      # Add to basket
-DELETE /api/basket/:id      # Remove item
-DELETE /api/basket          # Clear basket
-```
-
-### Orders (Protected)
-```http
-POST   /api/order                   # Create order from the server-side basket
-GET    /api/order/my                # Current user's orders
-GET    /api/order/:id               # Get an order
-POST   /api/order/:id/accept-quote  # Accept a quote
-GET    /api/order/admin             # All orders (Admin)
-PUT    /api/order/:id/status        # Update order status (Admin)
-```
-
-### Quotes (Protected)
-```http
-POST /api/quote                   # Create quote (Admin)
-GET  /api/quote/order/:orderId    # Quotes for an order
-PUT  /api/quote/:id/accept        # Accept quote
-PUT  /api/quote/:id/reject        # Reject quote
-```
-
-### Payments (Protected)
-```http
-POST /api/payment                            # Create internal payment
-GET  /api/payment/order/:orderId             # Payments for an order
-PUT  /api/payment/:id/confirm                # Confirm payment (Admin)
-POST /api/payment/stripe/checkout            # Create Stripe checkout
-POST /api/payment/stripe/complete/:sessionId # Complete Stripe checkout
-POST /api/payment/paypal/order               # Create PayPal order
-POST /api/payment/paypal/capture/:orderId    # Capture PayPal order
-POST /api/payment/stripe/webhook             # Stripe webhook (signature verified)
-```
-
-### Bundles
-```http
-GET    /api/bundle      # All bundles
-POST   /api/bundle      # Create bundle (Admin)
-DELETE /api/bundle/:id  # Delete bundle (Admin)
-```
-
-## 📁 Project Structure
+## Project structure
 
 ```
-├── client/                 # React frontend
-│   ├── src/
-│   │   ├── features/      # Redux features
-│   │   └── components/    # React components
-│   └── public/
-└── server/                # Express backend
-    ├── config/            # Configuration
-    │   ├── constants.js   # App constants
-    │   ├── logger.js      # Winston setup
-    │   └── emailService.js
-    ├── controllers/       # Business logic
-    ├── middleware/        # Auth & validation
-    ├── models/            # Mongoose schemas
-    ├── routes/            # API routes
-    ├── services/          # Shared business services
-    ├── scripts/            # Maintenance and utility scripts
-    ├── data/               # Local MongoDB data (development only)
-    └── logs/              # Application logs
+client/src/
+  features/       Redux slices and RTK Query APIs (product, basket, order, season, user)
+  components/     Shared components and route guards
+server/
+  controllers/    Request handlers and business logic
+  services/       Shared logic (seasonal fruit pricing)
+  middleware/     Auth, admin check, CSRF, rate limits, validation
+  models/         Mongoose schemas
+  routes/         API routes
+  scripts/        Admin utilities
+docs/             Project plan, production-readiness checklist, test results
 ```
 
-## 🚀 Deployment
+## Author
 
-**Server:**
-1. Set `NODE_ENV=production`
-2. Configure production MongoDB URI
-3. Set secure JWT secret
-4. Update CLIENT_URL
-
-**Client:**
-1. Update API URLs
-2. Build: `npm run build`
-3. Deploy to Netlify/Vercel
-
-## 📝 Logs
-
-Logs stored in `server/logs/`:
-- `error.log` - Errors only
-- `combined.log` - All logs
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create feature branch
-3. Commit changes
-4. Open Pull Request
-
-## 📄 License
-
-ISC License
-
-## 👨‍💻 Author
-
-Dassi Git Team
-
----
-
-**Note:** This is a learning project. Conduct security audits before production use.
+Hadassa Miller · [GitHub](https://github.com/dassi-git)
