@@ -3,26 +3,39 @@ import { Link } from 'react-router-dom';
 import { useGetAllProductQuery } from '../features/product/productSlice';
 import './Home.css';
 import useWheelScrollX from '../hooks/useWheelScrollX';
+import { galleryItems, imageUrl } from './gallery/galleryData';
+import { GalleryTile, useLightbox } from './gallery/Gallery';
 
-const imageBase = process.env.REACT_APP_API_URL ?? 'http://localhost:8888';
-const imageUrl = (path) => (path ? encodeURI(`${imageBase}${path.startsWith('/') ? '' : '/'}${path}`) : '/logo.png');
+const heroImage = '/C&A.JPG';
 
-const heroImages = {
-    main: '/תחרה שושנים.jpg',
-    top: '/פורים.jpg',
-    bottom: '/פירות הדר.jpg',
-};
-
-const occasions = [
-    { title: 'ברית', image: '/ברית2.jpg' },
-    { title: 'אירוסין', image: '/C&A.JPG' },
-    { title: 'בנין עדי עד', image: '/בנין עדי עד.jpg' },
-    { title: 'חנוכת הבית', image: '/חנוכת הבית.jpg' },
-    { title: 'סיום מסכת', image: '/סיום מסכת.jpg' },
-    { title: 'ראש השנה', image: '/ראש השנה.jpg' },
-    { title: 'הוקרה ומתנות', image: '/הוקרה(1).jpg' },
-    { title: 'ארגונים ומוסדות', image: '/מגש+לוגו.jpg' },
+// Each chapter shows a large photo with a smaller one over its corner, and alternates sides.
+const chapters = [
+    {
+        type: 'family',
+        title: 'שמחות במשפחה',
+        text: 'ברית, בר מצווה, אירוסין או חנוכת הבית: עיצובי פירות מגולפים שמתאימים לשמחה, ומגשים שכל האורחים נהנים מהם.',
+        main: { src: '/ברית2.jpg', alt: 'עגלת תינוק מגולפת מאבטיח' },
+        accent: { src: '/בנין עדי עד.jpg', alt: 'בית מגולף מאבטיח' },
+    },
+    {
+        type: 'events',
+        title: 'אירועים ומוסדות',
+        text: 'שולחנות פירות לכנסים, לסיומים ולאירועי מוסדות, עם אפשרות לגילוף הלוגו או השם של הארגון.',
+        main: { src: '/ארגונים.jpeg.jpg', alt: 'שולחן פירות לכנס עם אבטיח מגולף' },
+        accent: { src: '/יחידה.jpg', alt: 'מגש פירות עם לוגו מגולף' },
+    },
+    {
+        type: 'holidays',
+        title: 'חגים ומועדים',
+        text: 'מגשים לראש השנה, לפורים ולחגי השנה, ומארזים שמתאימים למתנה לבני משפחה, לצוות או ללקוחות.',
+        main: { src: '/פירות הדר.jpg', alt: 'מגשי פירות הדר' },
+        accent: { src: '/ראש השנה.jpg', alt: 'מגש פירות לראש השנה' },
+    },
 ];
+
+const teaser = ['/תחרה שושנים.jpg', '/הוקרה(2).jpg', '/מגש+לוגו.jpg', '/מגשים לאירוע.jpg', '/ברית(1).jpg', '/מארז.jpg']
+    .map((src) => galleryItems.find((item) => item.src === src))
+    .filter(Boolean);
 
 const steps = [
     { icon: 'pi-search', title: 'בוחרים מוצר', text: 'מגש אישי, מגש אירוח או עיצוב פירות מרכזי לאירוע.' },
@@ -35,6 +48,7 @@ const formatPrice = (value) => `₪${Number(value || 0).toLocaleString('he-IL')}
 const Home = () => {
     const categoriesRef = useWheelScrollX();
     const { data: products = [], isLoading } = useGetAllProductQuery();
+    const { openAt, lightbox } = useLightbox(teaser);
 
     const categories = useMemo(() => {
         const map = new Map();
@@ -56,32 +70,60 @@ const Home = () => {
     return (
         <div className="home">
             <section className="home-hero">
+                <img className="home-hero-bg" src={imageUrl(heroImage)} alt="" aria-hidden="true" />
                 <div className="home-hero-inner">
                     <div className="home-hero-copy">
-                        <span className="home-kicker">מגשי פירות ועיצובים לאירועים</span>
+                        <span className="home-hero-kicker">מגשי פירות ועיצובים לאירועים</span>
                         <h1>פירות טריים,<br />מעוצבים לרגע שלכם</h1>
                         <p>
-                            Happily מכינה מגשי פירות, מגשים אישיים ועיצובי פירות מרכזיים לאירועים,
-                            לשמחות ולכנסים, בהתאמה אישית לכל הזמנה.
+                            Happily מכינה מגשי פירות, מגשים אישיים ועיצובי פירות מרכזיים לשמחות,
+                            לחגים ולאירועים, בהתאמה אישית לכל הזמנה.
                         </p>
                         <div className="home-hero-actions">
-                            <Link to="/allProduct" className="btn-primary">
+                            <Link to="/allProduct" className="btn-light">
                                 לכל המוצרים <i className="pi pi-arrow-left" aria-hidden="true" />
                             </Link>
-                            <Link to="/quote-request" className="btn-ghost">בקשת הצעת מחיר</Link>
+                            <Link to="/gallery" className="btn-outline-light">לגלריית העיצובים</Link>
                         </div>
                         <a href="tel:0527194680" className="home-hero-phone">
                             <i className="pi pi-phone" aria-hidden="true" />
                             להזמנות ושאלות: <strong>052-7194680</strong>
                         </a>
                     </div>
-
-                    <div className="home-hero-gallery" aria-hidden="true">
-                        <img className="hg-main" src={imageUrl(heroImages.main)} alt="" />
-                        <img className="hg-top" src={imageUrl(heroImages.top)} alt="" />
-                        <img className="hg-bottom" src={imageUrl(heroImages.bottom)} alt="" />
-                    </div>
                 </div>
+            </section>
+
+            <section className="home-intro">
+                <p className="home-intro-statement">
+                    כל עיצוב מתחיל בשיחה על האירוע שלכם, ונגמר בשולחן פירות שמתאים בדיוק לשמחה.
+                </p>
+                <ul className="home-intro-points">
+                    <li><i className="pi pi-heart" aria-hidden="true" />בהתאמה אישית</li>
+                    <li><i className="pi pi-sun" aria-hidden="true" />פירות טריים</li>
+                    <li><i className="pi pi-truck" aria-hidden="true" />משלוח לאירוע</li>
+                </ul>
+            </section>
+
+            <section className="home-chapters" aria-label="עיצובים לפי סוג אירוע">
+                {chapters.map((chapter, index) => (
+                    <article key={chapter.type} className={`home-chapter${index % 2 ? ' is-flipped' : ''}`}>
+                        <div className="home-chapter-media">
+                            <img className="home-chapter-main" src={imageUrl(chapter.main.src)} alt={chapter.main.alt} loading="lazy" />
+                            <img className="home-chapter-accent" src={imageUrl(chapter.accent.src)} alt={chapter.accent.alt} loading="lazy" />
+                        </div>
+                        <div className="home-chapter-copy">
+                            <span className="home-chapter-num">{String(index + 1).padStart(2, '0')}</span>
+                            <h2>{chapter.title}</h2>
+                            <p>{chapter.text}</p>
+                            <div className="home-chapter-links">
+                                <Link to={`/gallery?type=${chapter.type}`} className="text-link">
+                                    לעיצובים בגלריה <i className="pi pi-arrow-left" aria-hidden="true" />
+                                </Link>
+                                <Link to="/quote-request" className="text-link text-link--muted">בקשת הצעת מחיר</Link>
+                            </div>
+                        </div>
+                    </article>
+                ))}
             </section>
 
             {categories.length > 0 && (
@@ -139,19 +181,17 @@ const Home = () => {
             <section className="home-section">
                 <div className="home-section-head">
                     <div>
-                        <span className="home-kicker">מהאירועים שלנו</span>
-                        <h2>עיצובים לכל שמחה</h2>
+                        <span className="home-kicker">מהגלריה</span>
+                        <h2>עיצובים שהכנו</h2>
                     </div>
-                    <Link to="/quote-request" className="text-link">לתכנון האירוע שלכם <i className="pi pi-arrow-left" aria-hidden="true" /></Link>
+                    <Link to="/gallery" className="text-link">לגלריה המלאה <i className="pi pi-arrow-left" aria-hidden="true" /></Link>
                 </div>
-                <div className="home-occasions">
-                    {occasions.map((occasion) => (
-                        <figure key={occasion.title} className="home-occasion">
-                            <img src={imageUrl(occasion.image)} alt={`עיצוב פירות ל${occasion.title}`} loading="lazy" />
-                            <figcaption>{occasion.title}</figcaption>
-                        </figure>
+                <div className="home-gallery">
+                    {teaser.map((item, index) => (
+                        <GalleryTile key={item.src} item={item} onOpen={() => openAt(index)} />
                     ))}
                 </div>
+                <Link to="/gallery" className="btn-ghost home-gallery-more">לגלריה המלאה</Link>
             </section>
 
             <section className="home-section">
@@ -187,6 +227,8 @@ const Home = () => {
                     </div>
                 </div>
             </section>
+
+            {lightbox}
         </div>
     );
 };

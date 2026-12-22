@@ -431,3 +431,56 @@ textarea,
 [contenteditable="true"] {
   cursor: text;
 }
+
+/* ---------- shared buttons and links (home, gallery) ---------- */
+.btn-primary, .btn-ghost, .btn-light, .btn-outline-light {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.95rem 1.7rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    white-space: nowrap;
+}
+
+.btn-primary { background: var(--hp-ink); color: #fff; }
+.btn-primary:hover { background: var(--hp-brand-600); color: #fff; }
+.btn-primary .pi { font-size: 0.85rem; transition: transform 0.18s ease; }
+.btn-primary:hover .pi { transform: translateX(-3px); }
+
+.btn-ghost { color: var(--hp-ink); border: 1px solid var(--hp-line-strong); background: transparent; }
+.btn-ghost:hover { background: var(--hp-surface); border-color: var(--hp-ink-2); color: var(--hp-ink); }
+
+.btn-light { background: #fff; color: var(--hp-ink); }
+.btn-light:hover { background: var(--hp-sand); color: var(--hp-ink); }
+.btn-outline-light { color: #fff; border: 1px solid rgba(255, 255, 255, 0.55); direction: ltr; }
+.btn-outline-light:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+.home-kicker {
+    display: inline-block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--hp-brand);
+    margin-bottom: 0.75rem;
+}
+
+.text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--hp-ink);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid var(--hp-line-strong);
+    padding-bottom: 0.2rem;
+    white-space: nowrap;
+}
+.text-link .pi { font-size: 0.75rem; }
+.text-link:hover { color: var(--hp-brand-600); border-color: var(--hp-brand); }
+.text-link--muted { color: var(--hp-muted); border-color: transparent; }
+.text-link--muted:hover { color: var(--hp-ink); border-color: var(--hp-line-strong); }

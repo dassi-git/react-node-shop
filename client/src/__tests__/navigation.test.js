@@ -33,11 +33,34 @@ describe('Home page', () => {
         expect(card).toHaveAttribute('href', `/allProduct?category=${encodeURIComponent('מגשי פירות')}`)
     })
 
-    it('shows the ordering steps and the occasions gallery', () => {
+    it('shows the ordering steps, the occasion chapters and the gallery preview', () => {
         renderApp('/')
         expect(screen.getByRole('heading', { name: 'שלושה צעדים להזמנה' })).toBeInTheDocument()
         expect(screen.getAllByRole('listitem').filter((li) => li.closest('.home-steps-list'))).toHaveLength(3)
-        expect(screen.getByAltText('עיצוב פירות לברית')).toBeInTheDocument()
+        expect(screen.getByRole('heading', { name: 'שמחות במשפחה' })).toBeInTheDocument()
+        expect(screen.getAllByRole('link', { name: /לעיצובים בגלריה/ })[0]).toHaveAttribute('href', '/gallery?type=family')
+        expect(screen.getAllByRole('button', { name: /הגדלת התמונה/ })).toHaveLength(6)
+    })
+})
+
+describe('Gallery page', () => {
+    it('filters by occasion and opens a photo full screen, with arrows and Escape', () => {
+        renderApp('/gallery')
+        const all = screen.getAllByRole('button', { name: /הגדלת התמונה/ }).length
+        fireEvent.click(screen.getByRole('button', { name: 'חגים ומועדים' }))
+        const holidays = screen.getAllByRole('button', { name: /הגדלת התמונה/ })
+        expect(holidays.length).toBeGreaterThan(0)
+        expect(holidays.length).toBeLessThan(all)
+
+        fireEvent.click(holidays[0])
+        const dialog = screen.getByRole('dialog')
+        expect(within(dialog).getByText(`1 / ${holidays.length}`)).toBeInTheDocument()
+        expect(document.body).toHaveClass('p-overflow-hidden')
+        fireEvent.keyDown(document, { key: 'ArrowLeft' })
+        expect(within(dialog).getByText(`2 / ${holidays.length}`)).toBeInTheDocument()
+        fireEvent.keyDown(document, { key: 'Escape' })
+        expect(screen.queryByRole('dialog')).toBeNull()
+        expect(document.body).not.toHaveClass('p-overflow-hidden')
     })
 })
 

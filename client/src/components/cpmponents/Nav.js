@@ -86,6 +86,7 @@ const Nav = () => {
                 <nav className="main-nav" aria-label="ניווט ראשי">
                     <NavLink to="/" end>דף הבית</NavLink>
                     <NavLink to="/allProduct">המוצרים</NavLink>
+                    <NavLink to="/gallery">גלריה</NavLink>
                     <NavLink to="/quote-request">הצעת מחיר</NavLink>
                     {isAdmin && (
                         <div className="nav-dropdown" ref={adminRef}>
@@ -167,6 +168,7 @@ const Nav = () => {
                     <nav className="mobile-drawer-inner">
                         <NavLink to="/" end>דף הבית</NavLink>
                         <NavLink to="/allProduct">המוצרים</NavLink>
+                        <NavLink to="/gallery">גלריה</NavLink>
                         <NavLink to="/quote-request">בקשת הצעת מחיר</NavLink>
                         {isLoggedIn && <NavLink to="/basket">סל הקניות</NavLink>}
                         {isLoggedIn && userLinks.map((l) => <NavLink key={l.to} to={l.to}>{l.label}</NavLink>)}

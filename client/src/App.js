@@ -12,6 +12,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import Layout from './components/cpmponents/layout';
 import Home from './components/Home';
+import Gallery from './components/gallery/Gallery';
 import AllProduct from './features/product/allProduct';
 import ProductDetail from './features/product/ProductDetail';
 import BundleManager from './features/product/BundleManager';
@@ -64,6 +65,7 @@ function App() {
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password/:token" element={<ResetPassword />} />
             <Route path="/allProduct" element={<AllProduct />} />
+            <Route path="/gallery" element={<Gallery />} />
             <Route path="/product/:id" element={<ProductDetail />} />
             <Route path="/quote-request" element={
               <RequireAuth>
