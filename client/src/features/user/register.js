@@ -6,6 +6,7 @@ import { FloatLabel } from "primereact/floatlabel";
 import { Button } from 'primereact/button';
 import { Toast } from 'primereact/toast';
 import './Auth.css';
+import usePageTimeout from "../../hooks/usePageTimeout";
 
 const authImage = encodeURI(`${process.env.REACT_APP_API_URL ?? 'http://localhost:8888'}/מגש חורף.jpg`);
         
@@ -14,6 +15,7 @@ const authImage = encodeURI(`${process.env.REACT_APP_API_URL ?? 'http://localhos
                 
 const Register = () => {
     const toast = useRef(null);
+    const later = usePageTimeout();
     const [register, { isError, isSuccess, error, isLoading }] = useRegisterMutation()
     const navigate=useNavigate();
 
@@ -26,6 +28,8 @@ const Register = () => {
         phone: "",
         email: ""
     })
+    const [acceptTerms, setAcceptTerms] = useState(false)
+    const [termsError, setTermsError] = useState("")
     
     // State לשגיאות ולידציה
     const [errors, setErrors] = useState({
@@ -40,9 +44,9 @@ const Register = () => {
     useEffect(() => {
         if (isSuccess) {
             toast.current.show({severity:'success', summary: 'הצלחה', detail: 'נרשמת בהצלחה! מעביר לדף התחברות...', life: 3000});
-            setTimeout(() => navigate("/login"), 1000);
+            later(() => navigate("/login"), 1000);
         }
-    }, [isSuccess, navigate])
+    }, [isSuccess, navigate, later])
     
     useEffect(() => {
         if (isError && error) {
@@ -62,7 +66,8 @@ const Register = () => {
                     'Password must be at least 6 characters long': 'הסיסמה חייבת להיות לפחות 6 תווים',
                     'All fields are required': 'יש למלא את כל השדות',
                     'Invalid user received': 'נתונים לא תקינים',
-                    'Server error during registration': 'שגיאת שרת, נסה שוב מאוחר יותר'
+                    'Server error during registration': 'שגיאת שרת, נסה שוב מאוחר יותר',
+                    'Terms must be accepted': 'יש לאשר את התקנון ומדיניות הפרטיות'
                 };
                 errorMessage = translations[serverMessage] || serverMessage;
             } else if (error.error) {
@@ -190,9 +195,11 @@ const submit= (e)=>{
     };
     
     setErrors(newErrors);
+    const newTermsError = acceptTerms ? "" : "יש לאשר את התקנון ומדיניות הפרטיות";
+    setTermsError(newTermsError);
     
     // בדיקה אם יש שגיאות
-    const hasErrors = Object.values(newErrors).some(error => error !== "");
+    const hasErrors = Object.values(newErrors).some(error => error !== "") || Boolean(newTermsError);
     
     if (hasErrors) {
         toast.current.show({
@@ -206,7 +213,7 @@ const submit= (e)=>{
     
     // שליחה רק אם אין שגיאות (ללא confirmPassword)
     const { confirmPassword, ...dataToSend } = formDate;
-    register(dataToSend);
+    register({ ...dataToSend, acceptTerms: true });
 }
 
     return (
@@ -345,6 +352,23 @@ const submit= (e)=>{
                         {errors.phone && <small className="auth-error-message">{errors.phone}</small>}
                     </div>
                     
+                    <div className="auth-input-group">
+                        <div className="auth-consent">
+                            <input
+                                type="checkbox"
+                                id="acceptTerms"
+                                checked={acceptTerms}
+                                onChange={(e) => { setAcceptTerms(e.target.checked); if (e.target.checked) setTermsError(""); }}
+                                aria-invalid={Boolean(termsError)}
+                                aria-describedby={termsError ? "acceptTerms-error" : undefined}
+                            />
+                            <label htmlFor="acceptTerms">
+                                קראתי ואני מסכים/ה ל<Link to="/terms" target="_blank" rel="noopener">תקנון</Link> ול<Link to="/privacy" target="_blank" rel="noopener">מדיניות הפרטיות</Link>
+                            </label>
+                        </div>
+                        {termsError && <small id="acceptTerms-error" className="auth-error-message">{termsError}</small>}
+                    </div>
+
                     <Button 
                         label={isLoading ? "נרשם..." : "הרשמה"} 
                         type="submit" 

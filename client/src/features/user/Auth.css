@@ -116,6 +116,10 @@
 .auth-input-wrapper .p-inputtext.p-invalid { border-color: var(--hp-danger); }
 .auth-input-wrapper .p-inputtext.p-invalid:focus { box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.15); }
 
+.auth-consent { display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.92rem; line-height: 1.6; color: var(--hp-ink-2); }
+.auth-consent input { width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; flex-shrink: 0; accent-color: var(--hp-ink); cursor: pointer; }
+.auth-consent label { cursor: pointer; }
+.auth-consent a { color: var(--hp-brand-600); font-weight: 600; text-underline-offset: 3px; }
 .auth-error-message { color: var(--hp-danger); font-size: 0.85rem; margin-top: 0.4rem; display: block; }
 
 .auth-submit-button.p-button {

@@ -8,6 +8,7 @@ import { useDispatch } from 'react-redux';
 import { useResetPasswordMutation } from './userSlice';
 import { logOut } from './authSlice';
 import './Auth.css';
+import usePageTimeout from "../../hooks/usePageTimeout";
 
 const ResetPassword = () => {
     const { token } = useParams();
@@ -16,6 +17,7 @@ const ResetPassword = () => {
     const [resetPassword, { isLoading }] = useResetPasswordMutation();
     const [resetSuccess, setResetSuccess] = useState(false);
     const toast = useRef(null);
+    const later = usePageTimeout();
     const navigate = useNavigate();
     const dispatch = useDispatch();
 
@@ -66,7 +68,7 @@ const ResetPassword = () => {
                 detail: 'הסיסמה שונתה בהצלחה',
                 life: 3000
             });
-            setTimeout(() => {
+            later(() => {
                 navigate('/login');
             }, 2000);
         } catch (error) {

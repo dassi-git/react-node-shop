@@ -32,7 +32,14 @@ const userSchema = new mongoose.Schema(
             type:String,
             enum: ["User","Admin"],
             default:"User"
-        }   
+        },
+        // When the user agreed to the terms and privacy policy, and to which version
+        termsAcceptedAt:{
+            type:Date,
+        },
+        termsVersion:{
+            type:String,
+        }
        
     
         

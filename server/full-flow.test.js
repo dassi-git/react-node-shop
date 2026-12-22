@@ -82,7 +82,8 @@ test('full flow: Register → Login → Basket → Order → AdminQuote → Acce
             address: '123 Flow Street',
             phone: '0501234567',
             email: 'fullflow@example.com',
-            password: 'FlowPass1!'
+            password: 'FlowPass1!',
+            acceptTerms: true
         })
     })
     assert.equal(register.response.status, 201, `Register failed: ${JSON.stringify(register.body)}`)

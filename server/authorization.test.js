@@ -234,6 +234,33 @@ test('registration rejects invalid phone numbers before database writes', async 
     assert.equal(await User.countDocuments({ userName }), 0)
 })
 
+test('registration requires accepting the terms and records when and which version', async () => {
+    const userName = `terms-${Date.now().toString(36)}`
+    const body = {
+        name: 'Terms User',
+        userName,
+        address: 'Terms Street',
+        phone: '0501234567',
+        email: `${userName}@example.com`,
+        password: 'Terms1234'
+    }
+    for (const acceptTerms of [undefined, false, 'true']) {
+        const refused = controllerResponse()
+        await register({ body: { ...body, acceptTerms } }, refused)
+        assert.equal(refused.statusCode, 400, `acceptTerms=${acceptTerms} should be refused`)
+        assert.equal(refused.body.message, 'Terms must be accepted')
+    }
+    assert.equal(await User.countDocuments({ userName }), 0)
+
+    const before = Date.now()
+    const accepted = controllerResponse()
+    await register({ body: { ...body, acceptTerms: true } }, accepted)
+    assert.equal(accepted.statusCode, 201)
+    const stored = await User.findOne({ userName }).lean()
+    assert.equal(stored.termsVersion, '2026-12-22')
+    assert.ok(stored.termsAcceptedAt.getTime() >= before - 1000)
+})
+
 test('login returns a generic unauthorized response for an unknown user', async () => {
     const response = await request('/api/user/login', {
         method: 'POST',
@@ -288,7 +315,8 @@ test('registration and login validate credentials and normalize identity fields'
             address: 'Registration Street',
             phone: '0501234567',
             email: ` Registered-${suffix}@Example.com `,
-            password: 'Register123'
+            password: 'Register123',
+            acceptTerms: true
         })
     })
     const registrationBody = await registration.json()
@@ -305,7 +333,8 @@ test('registration and login validate credentials and normalize identity fields'
             address: 'Another Street',
             phone: '0507654321',
             email: `registered-${suffix}@example.com`,
-            password: 'Register123'
+            password: 'Register123',
+            acceptTerms: true
         })
     })
     assert.equal(duplicateEmail.response.status, 409)
@@ -320,7 +349,8 @@ test('registration and login validate credentials and normalize identity fields'
             address: 'Another Street',
             phone: '0507654321',
             email: `another-${suffix}@example.com`,
-            password: 'Register123'
+            password: 'Register123',
+            acceptTerms: true
         })
     })
     assert.equal(duplicateUsername.response.status, 409)

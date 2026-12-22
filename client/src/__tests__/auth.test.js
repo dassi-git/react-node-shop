@@ -86,6 +86,8 @@ describe('Registration', () => {
         type('כתובת', 'הרצל 1, בני ברק')
         type('טלפון', '052-1234567')
     }
+    const consent = () => screen.getByRole('checkbox', { name: /קראתי ואני מסכים\/ה/ })
+    const fillAndAgree = () => { fillValid(); fireEvent.click(consent()) }
     const submit = () => fireEvent.click(screen.getByRole('button', { name: 'הרשמה' }))
     const form = () => document.querySelector('form.auth-form')
 
@@ -95,7 +97,43 @@ describe('Registration', () => {
         expect(await screen.findByText('יש לתקן את השגיאות בטופס')).toBeInTheDocument()
         ;['שם מלא הוא שדה חובה', 'שם משתמש הוא שדה חובה', 'אימייל הוא שדה חובה', 'סיסמה היא שדה חובה', 'אימות סיסמה הוא שדה חובה', 'כתובת היא שדה חובה', 'טלפון הוא שדה חובה']
             .forEach((message) => expect(within(form()).getByText(message)).toBeInTheDocument())
+        expect(within(form()).getByText('יש לאשר את התקנון ומדיניות הפרטיות')).toBeInTheDocument()
         expect(api.callsTo('POST /user/register')).toHaveLength(0)
+    })
+
+    it('does not register until the terms and privacy policy are accepted', async () => {
+        const { api } = renderApp('/register', { routes: { 'POST /user/register': () => reply(201, { message: 'ok' }) } })
+        fillValid()
+        expect(consent()).not.toBeChecked()
+        submit()
+        expect(await screen.findByText('יש לתקן את השגיאות בטופס')).toBeInTheDocument()
+        expect(within(form()).getByText('יש לאשר את התקנון ומדיניות הפרטיות')).toBeInTheDocument()
+        expect(consent()).toHaveAttribute('aria-invalid', 'true')
+        expect(api.callsTo('POST /user/register')).toHaveLength(0)
+
+        fireEvent.click(consent())
+        expect(within(form()).queryByText('יש לאשר את התקנון ומדיניות הפרטיות')).toBeNull()
+        submit()
+        await waitFor(() => expect(api.callsTo('POST /user/register')).toHaveLength(1))
+        await waitFor(() => expect(currentPath()).toBe('/login'), { timeout: 2500 })
+    })
+
+    it('does not pull the visitor to sign-in after they leave the page', async () => {
+        renderApp('/register', { routes: { 'POST /user/register': () => reply(201, { message: 'ok' }) } })
+        fillAndAgree()
+        submit()
+        await screen.findByText('נרשמת בהצלחה! מעביר לדף התחברות...')
+        fireEvent.click(within(screen.getByRole('contentinfo')).getByRole('link', { name: 'כל המוצרים' }))
+        await waitFor(() => expect(currentPath()).toBe('/allProduct'))
+        await new Promise((resolve) => setTimeout(resolve, 1300))
+        expect(currentPath()).toBe('/allProduct')
+    })
+
+    it('links the consent to the terms and the privacy policy', () => {
+        renderApp('/register')
+        const label = consent().closest('.auth-consent')
+        expect(within(label).getByRole('link', { name: 'תקנון' })).toHaveAttribute('href', '/terms')
+        expect(within(label).getByRole('link', { name: 'מדיניות הפרטיות' })).toHaveAttribute('href', '/privacy')
     })
 
     it.each([
@@ -126,11 +164,11 @@ describe('Registration', () => {
 
     it('registers without sending the password confirmation, then opens sign-in', async () => {
         const { api } = renderApp('/register', { routes: { 'POST /user/register': () => reply(201, { message: 'New user rachel created' }) } })
-        fillValid()
+        fillAndAgree()
         submit()
         expect(await screen.findByText('נרשמת בהצלחה! מעביר לדף התחברות...')).toBeInTheDocument()
         expect(api.lastCall('POST /user/register').body).toEqual({
-            name: 'רחל לוי', userName: 'rachel', email: 'rachel@example.com', password: 'secret123', address: 'הרצל 1, בני ברק', phone: '052-1234567'
+            name: 'רחל לוי', userName: 'rachel', email: 'rachel@example.com', password: 'secret123', address: 'הרצל 1, בני ברק', phone: '052-1234567', acceptTerms: true
         })
         await waitFor(() => expect(currentPath()).toBe('/login'), { timeout: 2500 })
     })
@@ -138,10 +176,11 @@ describe('Registration', () => {
     it.each([
         ['Duplicate username', 409, 'שם המשתמש כבר קיים במערכת'],
         ['Email already exists', 409, 'האימייל כבר קיים במערכת'],
-        ['Server error during registration', 500, 'שגיאת שרת, נסה שוב מאוחר יותר']
+        ['Server error during registration', 500, 'שגיאת שרת, נסה שוב מאוחר יותר'],
+        ['Terms must be accepted', 400, 'יש לאשר את התקנון ומדיניות הפרטיות']
     ])('translates the server answer "%s" into Hebrew', async (serverMessage, status, hebrew) => {
         renderApp('/register', { routes: { 'POST /user/register': () => reply(status, { message: serverMessage }) } })
-        fillValid()
+        fillAndAgree()
         submit()
         expect(await screen.findByText(hebrew)).toBeInTheDocument()
         expect(currentPath()).toBe('/register')

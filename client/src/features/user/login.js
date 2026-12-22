@@ -8,12 +8,14 @@ import { Toast } from 'primereact/toast';
 import { setToken } from "./authSlice";
 import { useUpdeteProductMutation } from "../basket/basketSlise";
 import './Auth.css';
+import usePageTimeout from "../../hooks/usePageTimeout";
 /* eslint-disable react-hooks/exhaustive-deps, no-unused-vars */
 import {useSelector,useDispatch} from "react-redux"
 
 const authImage = encodeURI(`${process.env.REACT_APP_API_URL ?? 'http://localhost:8888'}/מגש חורף.jpg`);
 const Login = () => {
     const toast = useRef(null);
+    const later = usePageTimeout();
     const dispatch=useDispatch() 
     const [login, { isError, isSuccess, error, data: loginData, isLoading }] = useLoginMutation()
     const [updateProduct] = useUpdeteProductMutation()
@@ -40,7 +42,7 @@ const Login = () => {
                     .then((response) => {
                         sessionStorage.removeItem('pendingProductId');
                         
-                        setTimeout(() => {
+                        later(() => {
                             toast.current.show({
                                 severity:'success', 
                                 summary: 'המוצר נוסף לסל', 
@@ -49,12 +51,12 @@ const Login = () => {
                             });
                         }, 1200);
                         
-                        setTimeout(() => navigate("/allProduct/basket"), 2000);
+                        later(() => navigate("/allProduct/basket"), 2000);
                     })
                     .catch((error) => {
                         sessionStorage.removeItem('pendingProductId');
                         
-                        setTimeout(() => {
+                        later(() => {
                             if (error.data?.outOfStock) {
                                 toast.current.show({
                                     severity:'error', 
@@ -72,10 +74,10 @@ const Login = () => {
                             }
                         }, 1200);
                         
-                        setTimeout(() => navigate("/allProduct"), 2500);
+                        later(() => navigate("/allProduct"), 2500);
                     });
             } else {
-                setTimeout(() => navigate(returnTo, { replace: true }), 1000);
+                later(() => navigate(returnTo, { replace: true }), 1000);
             }
         }
     }, [isSuccess])

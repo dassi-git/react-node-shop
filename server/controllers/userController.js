@@ -25,8 +25,11 @@ const authCookieOptions = {
 }
 
 
+// Change when the terms or privacy policy change materially (the date on those pages)
+const TERMS_VERSION = '2026-12-22'
+
 const register = async (req, res) => {
-    const { name, userName, address, phone, email, password } = req.body
+    const { name, userName, address, phone, email, password, acceptTerms } = req.body
     const normalizedEmail = normalizeEmail(email)
     const normalizedUserName = normalizeUserName(userName)
     
@@ -45,6 +48,9 @@ const register = async (req, res) => {
     if (!/^\d{9,10}$/.test(String(phone).replace(/-/g, ''))) {
         return res.status(400).json({ message: 'Invalid phone number' })
     }
+
+    if (acceptTerms !== true)
+        return res.status(400).json({ message: 'Terms must be accepted' })
     
     const userExist = await User.findOne({ userName: normalizedUserName }).lean()
     if (userExist)
@@ -56,7 +62,7 @@ const register = async (req, res) => {
     
     try {
         const bcryptPassword = await bcrypt.hash(password, 10)
-        const userObj = { name: String(name).trim(), userName: normalizedUserName, address: String(address).trim(), phone: String(phone).trim(), email: normalizedEmail, password: bcryptPassword}
+        const userObj = { name: String(name).trim(), userName: normalizedUserName, address: String(address).trim(), phone: String(phone).trim(), email: normalizedEmail, password: bcryptPassword, termsAcceptedAt: new Date(), termsVersion: TERMS_VERSION }
         const user = await User.create(userObj)
         if (user) {
             return res.status(201).json({ message: `New user ${user.userName} created` })
