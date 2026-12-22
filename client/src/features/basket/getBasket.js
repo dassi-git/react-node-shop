@@ -9,6 +9,7 @@ import {useDeletebasketMutation}from"../basket/basketSlise"
 import { useNavigate } from 'react-router-dom';
 import './Basket.css';
 import OrderSteps from '../../components/cpmponents/OrderSteps';
+import { responsiveProps } from '../../utils/responsiveImage';
 export default function GetBasket() {
     let emptyProduct = {
         id: null,
@@ -105,6 +106,7 @@ export default function GetBasket() {
                     <div className="basket-item-image">
                         <img 
                             src={product.image ? `${process.env.REACT_APP_API_URL ?? 'http://localhost:8888'}${product.image.startsWith('/') ? '' : '/'}${product.image}` : '/logo.png'}
+                            {...responsiveProps(product.image, '160px')}
                             alt={product.name}
                         />
                     </div>

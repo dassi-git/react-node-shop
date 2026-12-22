@@ -5,6 +5,7 @@ import './Home.css';
 import useWheelScrollX from '../hooks/useWheelScrollX';
 import { galleryItems, imageUrl } from './gallery/galleryData';
 import { GalleryTile, useLightbox } from './gallery/Gallery';
+import { responsiveProps } from '../utils/responsiveImage';
 
 // The opening photo is shown at once; the others load after it and cross-fade in turn.
 // hero-* are crops of gallery photos framed so the watermark stays clear of the heading.
@@ -105,6 +106,7 @@ const Home = () => {
                             className={`home-hero-bg${index === hero.active ? ' is-active' : ''}${hero.loaded.has(index) ? ' is-loaded' : ''}`}
                             onLoad={() => hero.markLoaded(index)}
                             src={imageUrl(slide.src)}
+                            {...responsiveProps(slide.src, '100vw')}
                             style={{ '--hero-pos': slide.position, '--hero-pos-m': slide.mobile }}
                             alt=""
                         />
@@ -147,8 +149,8 @@ const Home = () => {
                 {chapters.map((chapter, index) => (
                     <article key={chapter.type} className={`home-chapter${index % 2 ? ' is-flipped' : ''}`}>
                         <div className="home-chapter-media">
-                            <img className="home-chapter-main" src={imageUrl(chapter.main.src)} alt={chapter.main.alt} loading="lazy" />
-                            <img className="home-chapter-accent" src={imageUrl(chapter.accent.src)} alt={chapter.accent.alt} loading="lazy" />
+                            <img className="home-chapter-main" src={imageUrl(chapter.main.src)} {...responsiveProps(chapter.main.src, '(max-width: 860px) 100vw, 55vw')} alt={chapter.main.alt} loading="lazy" />
+                            <img className="home-chapter-accent" src={imageUrl(chapter.accent.src)} {...responsiveProps(chapter.accent.src, '(max-width: 860px) 45vw, 22vw')} alt={chapter.accent.alt} loading="lazy" />
                         </div>
                         <div className="home-chapter-copy">
                             <span className="home-chapter-num">{String(index + 1).padStart(2, '0')}</span>
@@ -181,7 +183,7 @@ const Home = () => {
                                 to={`/allProduct?category=${encodeURIComponent(category.name)}`}
                                 className="home-category"
                             >
-                                <img src={imageUrl(category.image)} alt="" loading="lazy" />
+                                <img src={imageUrl(category.image)} {...responsiveProps(category.image, '(max-width: 640px) 75vw, 34vw')} alt="" loading="lazy" />
                                 <div className="home-category-label">
                                     <h3>{category.name}</h3>
                                     <span>{category.count} מוצרים <i className="pi pi-arrow-left" aria-hidden="true" /></span>
@@ -205,7 +207,7 @@ const Home = () => {
                     {featured.map((product) => (
                         <Link key={product._id} to={`/product/${product._id}`} className="home-product">
                             <div className="home-product-media">
-                                <img src={imageUrl(product.image || product.images?.[0])} alt={product.name} loading="lazy" />
+                                <img src={imageUrl(product.image || product.images?.[0])} {...responsiveProps(product.image || product.images?.[0], '(max-width: 1024px) 50vw, 25vw')} alt={product.name} loading="lazy" />
                             </div>
                             <div className="home-product-body">
                                 <span className="home-product-cat">{product.category}</span>
@@ -227,7 +229,7 @@ const Home = () => {
                 </div>
                 <div className="home-gallery">
                     {teaser.map((item, index) => (
-                        <GalleryTile key={item.src} item={item} onOpen={() => openAt(index)} />
+                        <GalleryTile key={item.src} item={item} sizes={index === 0 ? '(max-width: 640px) 100vw, 50vw' : '(max-width: 640px) 50vw, 25vw'} onOpen={() => openAt(index)} />
                     ))}
                 </div>
                 <Link to="/gallery" className="btn-ghost home-gallery-more">לגלריה המלאה</Link>
@@ -255,7 +257,7 @@ const Home = () => {
 
             <section className="home-section">
                 <div className="home-cta">
-                    <img src={imageUrl('/אירוע(1).jpg')} alt="" aria-hidden="true" loading="lazy" />
+                    <img src={imageUrl('/אירוע(1).jpg')} {...responsiveProps('/אירוע(1).jpg', '100vw')} alt="" aria-hidden="true" loading="lazy" />
                     <div className="home-cta-copy">
                         <h2>מתכננים אירוע?</h2>
                         <p>ספרו לנו על האירוע, הכמות והתאריך, ונחזור אליכם עם הצעת מחיר מותאמת.</p>

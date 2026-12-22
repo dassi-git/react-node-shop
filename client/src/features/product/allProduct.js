@@ -25,6 +25,7 @@ import GetBasket from "../basket/getBasket";
 import AddProductToBasket from "../basket/addProductToBasket";
 import { useUpdeteProductMutation } from "../basket/basketSlise";
 import useAuth from '../user/useAuth';
+import { responsiveProps } from '../../utils/responsiveImage';
 
 const AllProduct = () => {
     const chipsRef = useWheelScrollX();
@@ -227,7 +228,7 @@ const AllProduct = () => {
         return (
             <article className="cat-card" key={product._id}>
                 <Link to={`/product/${product._id}`} className="cat-card-media" aria-label={product.name}>
-                    <img loading="lazy" src={imageSrc(product)} alt={product.name} />
+                    <img loading="lazy" src={imageSrc(product)} {...responsiveProps(product.image, '(max-width: 640px) 50vw, (max-width: 1024px) 34vw, 25vw')} alt={product.name} />
                     <div className="cat-card-flags">
                         {product.isFeatured && <span className="cat-flag">מומלץ</span>}
                         {product.inventoryStatus === 'LOWSTOCK' && <span className="cat-flag warn">כמות מוגבלת</span>}

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom';
 import { galleryItems, galleryTypes, imageUrl } from './galleryData';
 import './Gallery.css';
+import { responsiveProps } from '../../utils/responsiveImage';
 
 // Full-screen viewer. Arrow keys move between photos (in RTL the left arrow is "next"),
 // Escape closes. The body gets PrimeReact's p-overflow-hidden class, which stops the
@@ -50,7 +51,7 @@ export const Lightbox = ({ items, index, onClose, onMove }) => {
                 </>
             )}
             <figure className="lightbox-figure" onClick={(e) => e.stopPropagation()}>
-                <img key={item.src} src={imageUrl(item.src)} alt={item.title} />
+                <img key={item.src} src={imageUrl(item.src)} {...responsiveProps(item.src, '100vw')} alt={item.title} />
                 <figcaption>
                     <span>{item.title}</span>
                     <span className="lightbox-count">{index + 1} / {items.length}</span>
@@ -71,10 +72,11 @@ export const useLightbox = (items) => {
     return { openAt: setOpen, lightbox };
 };
 
-export const GalleryTile = ({ item, onOpen, eager = false }) => (
+export const GalleryTile = ({ item, onOpen, eager = false, sizes = '(max-width: 640px) 50vw, (max-width: 1024px) 34vw, 25vw' }) => (
     <button type="button" className="gallery-tile" onClick={onOpen} aria-label={`הגדלת התמונה: ${item.title}`}>
         <img
             src={imageUrl(item.src)}
+            {...responsiveProps(item.src, sizes)}
             alt={item.title}
             width={item.w}
             height={item.h}

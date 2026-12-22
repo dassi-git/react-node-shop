@@ -14,6 +14,8 @@ import { Toast } from 'primereact/toast';
 import { useGetCurrentSeasonsQuery } from '../season/seasonSlice';
 import { Calendar } from 'primereact/calendar';
 import { useLightbox } from '../../components/gallery/Gallery';
+import { setPageTitle } from '../../components/cpmponents/PageTitle';
+import { responsiveProps } from '../../utils/responsiveImage';
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -86,6 +88,11 @@ const ProductDetail = () => {
     document.body.classList.toggle('has-sticky-buy', showStickyBuy);
     return () => document.body.classList.remove('has-sticky-buy');
   }, [showStickyBuy]);
+  const productName = product?.name;
+  useEffect(() => {
+    if (isProductLoading && !productName) return;
+    setPageTitle(productName || 'המוצר לא נמצא');
+  }, [productName, isProductLoading]);
 
   if (isProductLoading && !product) {
     return <div className="product-detail-page product-detail-state"><i className="pi pi-spin pi-spinner" aria-hidden="true" /><p>טוען מוצר...</p></div>;
@@ -168,13 +175,13 @@ const ProductDetail = () => {
         <div className="product-detail-grid">
           <div className="product-gallery-panel">
             <button type="button" className="product-zoom" onClick={() => productImages.length && openAt(selectedImage)} onMouseMove={onZoomMove} aria-label="הגדלת התמונה למסך מלא">
-              <img className="product-detail-image" src={productImages[selectedImage] ? `${imageBaseUrl}${productImages[selectedImage].startsWith('/') ? '' : '/'}${productImages[selectedImage]}` : imageUrl} alt={`${product.name} ${selectedImage + 1}`} />
+              <img className="product-detail-image" src={productImages[selectedImage] ? `${imageBaseUrl}${productImages[selectedImage].startsWith('/') ? '' : '/'}${productImages[selectedImage]}` : imageUrl} {...responsiveProps(productImages[selectedImage], '(max-width: 860px) 100vw, 50vw')} alt={`${product.name} ${selectedImage + 1}`} />
               {productImages.length > 0 && <span className="product-zoom-hint" aria-hidden="true"><i className="pi pi-search-plus" /> הגדלה</span>}
             </button>
             <div className="product-gallery-thumbs">
               {productImages.map((image, index) => (
                 <button type="button" className={`thumb ${selectedImage === index ? 'active' : ''}`} key={image} onClick={() => setSelectedImage(index)} aria-label={`תמונה ${index + 1}`}>
-                  <img loading="lazy" src={`${imageBaseUrl}${image.startsWith('/') ? '' : '/'}${image}`} alt="" />
+                  <img loading="lazy" src={`${imageBaseUrl}${image.startsWith('/') ? '' : '/'}${image}`} {...responsiveProps(image, '120px')} alt="" />
                 </button>
               ))}
             </div>
@@ -307,7 +314,7 @@ const ProductDetail = () => {
             <div className="similar-products-row">
               {similarProducts.map((item) => (
                 <button type="button" key={item._id} className="similar-product-card" onClick={() => navigate(`/product/${item._id}`)}>
-                  <span className="similar-product-media"><img loading="lazy" src={item.image ? `${process.env.REACT_APP_API_URL ?? 'http://localhost:8888'}${item.image.startsWith('/') ? '' : '/'}${item.image}` : '/logo.png'} alt={item.name} /></span>
+                  <span className="similar-product-media"><img loading="lazy" src={item.image ? `${process.env.REACT_APP_API_URL ?? 'http://localhost:8888'}${item.image.startsWith('/') ? '' : '/'}${item.image}` : '/logo.png'} {...responsiveProps(item.image, '(max-width: 640px) 50vw, 25vw')} alt={item.name} /></span>
                   <div className="similar-product-name"><strong>{item.name}</strong></div>
                   <div className="similar-product-price">₪{item.price}</div>
                 </button>
