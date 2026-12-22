@@ -64,7 +64,7 @@
     border-radius: 999px;
     background: none;
     border: 0;
-    cursor: pointer;
+    cursor: var(--hp-cursor-pointer);
     font-family: inherit;
     display: inline-flex;
     align-items: center;
@@ -143,7 +143,7 @@
     font-size: 0.94rem;
     background: none;
     border: 0;
-    cursor: pointer;
+    cursor: var(--hp-cursor-pointer);
     font-family: inherit;
     text-align: right;
     width: 100%;
@@ -204,7 +204,7 @@
     border: 1px solid var(--hp-line);
     background: var(--hp-surface);
     border-radius: 999px;
-    cursor: pointer;
+    cursor: var(--hp-cursor-pointer);
     font-family: inherit;
     color: var(--hp-ink);
     font-weight: 600;
@@ -232,7 +232,7 @@
     border: 1px solid var(--hp-line);
     background: var(--hp-surface);
     color: var(--hp-ink);
-    cursor: pointer;
+    cursor: var(--hp-cursor-pointer);
     place-items: center;
 }
 .menu-toggle .pi { font-size: 1.05rem; }
@@ -288,7 +288,7 @@
     font-family: inherit;
     font-size: 1rem;
     font-weight: 600;
-    cursor: pointer;
+    cursor: var(--hp-cursor-pointer);
 }
 
 @media (max-width: 900px) {

@@ -93,7 +93,7 @@
     font: inherit;
     font-size: 0.92rem;
     font-weight: 600;
-    cursor: pointer;
+    cursor: var(--hp-cursor-pointer);
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
@@ -174,7 +174,7 @@
     font: inherit;
     font-size: 0.92rem;
     font-weight: 600;
-    cursor: pointer;
+    cursor: var(--hp-cursor-pointer);
 }
 
 .cat-filter-toggle.open,
@@ -243,7 +243,7 @@
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 4px;
-    cursor: pointer;
+    cursor: var(--hp-cursor-pointer);
 }
 
 .cat-results {
@@ -393,7 +393,7 @@
     font: inherit;
     font-size: 0.92rem;
     font-weight: 600;
-    cursor: pointer;
+    cursor: var(--hp-cursor-pointer);
     transition: background 0.2s ease, color 0.2s ease;
 }
 
@@ -414,7 +414,7 @@
     border-radius: 999px;
     background: var(--cat-surface);
     color: var(--cat-muted);
-    cursor: pointer;
+    cursor: var(--hp-cursor-pointer);
 }
 
 .cat-card-button:focus-visible,
@@ -467,7 +467,7 @@
     border-radius: 999px;
     background: var(--cat-surface);
     font: inherit;
-    cursor: pointer;
+    cursor: var(--hp-cursor-pointer);
 }
 
 .cat-pagination button:disabled {

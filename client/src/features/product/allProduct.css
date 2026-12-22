@@ -439,7 +439,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.35rem;
-    cursor: pointer;
+    cursor: var(--hp-cursor-pointer);
     transition: all 0.2s ease;
 }
 
@@ -479,7 +479,7 @@
     border-radius: 999px;
     padding: 0.35rem 0.6rem;
     font-size: 0.68rem;
-    cursor: pointer;
+    cursor: var(--hp-cursor-pointer);
     transition: all 0.2s ease;
 }
 
@@ -618,7 +618,7 @@
     border-radius: 999px;
     padding: 0.7rem 1.1rem;
     font-weight: 700;
-    cursor: pointer;
+    cursor: var(--hp-cursor-pointer);
     transition: all 0.2s ease;
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
 }
@@ -737,7 +737,7 @@
     border-radius: 999px;
     padding: 0.45rem 0.7rem;
     font-size: 0.7rem;
-    cursor: pointer;
+    cursor: var(--hp-cursor-pointer);
     transition: all 0.2s ease;
 }
 

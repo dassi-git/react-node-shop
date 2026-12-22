@@ -374,3 +374,60 @@ a { color: var(--hp-brand-600); }
   box-shadow: none;
 }
 .p-paginator .p-dropdown { border-radius: 10px; }
+
+/* ---------- Fruit cursors (desktop pointers only; touch screens never show them) ---------- */
+
+html,
+body {
+  cursor: var(--hp-cursor);
+}
+
+a[href],
+button:not(:disabled),
+[role="button"],
+[role="menuitem"],
+[role="option"],
+[role="tab"],
+label[for],
+select,
+summary,
+.p-button:not(:disabled),
+.p-dropdown,
+.p-dropdown-item,
+.p-multiselect,
+.p-multiselect-item,
+.p-checkbox,
+.p-checkbox-box,
+.p-radiobutton,
+.p-radiobutton-box,
+.p-inputswitch,
+.p-rating-item,
+.p-rating .p-rating-icon,
+.p-paginator-element:not(.p-disabled),
+.p-sortable-column,
+.p-menuitem-link,
+.p-tabview-nav-link,
+.p-accordion-header-link,
+.p-datepicker td > span:not(.p-disabled),
+.p-datepicker-trigger,
+.p-slider-handle,
+.p-galleria-item-nav,
+.p-dialog-header-icon,
+.p-toast-icon-close,
+.p-chips-token-icon,
+.p-fileupload-choose,
+.p-dropdown *,
+.p-multiselect *,
+.p-checkbox *,
+.p-radiobutton *,
+.p-rating *,
+.p-paginator-element * {
+  cursor: var(--hp-cursor-pointer);
+}
+
+/* Typing areas keep the normal text cursor */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]),
+textarea,
+[contenteditable="true"] {
+  cursor: text;
+}
