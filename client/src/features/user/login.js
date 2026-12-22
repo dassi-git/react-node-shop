@@ -82,6 +82,9 @@ const Login = () => {
             
             if (error.status === 429) {
                 errorMessage = 'בוצעו יותר מדי ניסיונות התחברות. נסה שוב בעוד 15 דקות';
+            } else if (error.status === 401) {
+                // The server answers a wrong user name or password with an English 'Unauthorized'
+                errorMessage = 'שם משתמש או סיסמה שגויים';
             } else if (error.data?.message) {
                 errorMessage = error.data.message;
             } else if (error.error) {

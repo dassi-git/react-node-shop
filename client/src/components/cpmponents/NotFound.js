@@ -46,7 +46,7 @@ const NotFound = () => {
                 <Button 
                     label="חזרה לדף הבית" 
                     icon="pi pi-home" 
-                    onClick={() => navigate('/allProduct')}
+                    onClick={() => navigate('/')}
                     className="p-button-lg"
                 />
                 <Button 

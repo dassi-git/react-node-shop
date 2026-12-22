@@ -44,6 +44,17 @@
     ]
   },
   "devDependencies": {
-    "eslint": "^8.57.1"
+    "eslint": "^8.57.1",
+    "whatwg-fetch": "^3.6.20"
+  },
+  "jest": {
+    "moduleNameMapper": {
+      "^react-router-dom$": "<rootDir>/node_modules/react-router-dom/dist/index.js",
+      "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js",
+      "^react-router$": "<rootDir>/node_modules/react-router/dist/development/index.js",
+      "^@reduxjs/toolkit/query/react$": "<rootDir>/node_modules/@reduxjs/toolkit/dist/query/react/cjs/index.js",
+      "^@reduxjs/toolkit/query$": "<rootDir>/node_modules/@reduxjs/toolkit/dist/query/cjs/index.js",
+      "^@standard-schema/utils$": "<rootDir>/node_modules/@standard-schema/utils/dist/index.cjs"
+    }
   }
 }

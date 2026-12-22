@@ -1,0 +1,166 @@
+// Site-wide behaviour: header, footer, routing, and who may open which page.
+import { screen, within, waitFor, fireEvent } from '@testing-library/react'
+import { renderApp, currentPath } from '../test/renderApp'
+import { reply } from '../test/fakeApi'
+
+// The first banner is the site header (some pages have their own hero <header>).
+const header = () => screen.getAllByRole('banner')[0]
+const mainNav = () => screen.getByRole('navigation', { name: 'ניווט ראשי' })
+
+describe('Home page', () => {
+    it('shows the hero, the call-to-action links and the business phone', async () => {
+        renderApp('/')
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('פירות טריים')
+        expect(screen.getAllByRole('link', { name: /בקשת הצעת מחיר/ })[0]).toHaveAttribute('href', '/quote-request')
+        expect(screen.getAllByRole('link', { name: /052-7194680/ })[0]).toHaveAttribute('href', 'tel:0527194680')
+    })
+
+    it('lists featured products from the API first, linking to each product page', async () => {
+        renderApp('/')
+        const featured = await screen.findByRole('link', { name: /מגש פירות אישי/ })
+        expect(featured).toHaveAttribute('href', '/product/p1')
+        const section = screen.getByRole('heading', { name: 'מוצרים נבחרים' }).closest('section')
+        const names = within(section).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
+        expect(names).toHaveLength(4)
+        // The three featured products come before the others.
+        expect(names.slice(0, 3).sort()).toEqual(['מגש פירות אישי', 'מגש פירות משפחתי', 'עיצוב אבטיח מרכזי'].sort())
+    })
+
+    it('builds category cards with product counts that open the filtered catalog', async () => {
+        renderApp('/')
+        const card = await screen.findByRole('link', { name: /^מגשי פירות/ })
+        expect(card).toHaveTextContent('3 מוצרים')
+        expect(card).toHaveAttribute('href', `/allProduct?category=${encodeURIComponent('מגשי פירות')}`)
+    })
+
+    it('shows the ordering steps and the occasions gallery', () => {
+        renderApp('/')
+        expect(screen.getByRole('heading', { name: 'שלושה צעדים להזמנה' })).toBeInTheDocument()
+        expect(screen.getAllByRole('listitem').filter((li) => li.closest('.home-steps-list'))).toHaveLength(3)
+        expect(screen.getByAltText('עיצוב פירות לברית')).toBeInTheDocument()
+    })
+})
+
+describe('Header', () => {
+    it('offers sign-in and registration to guests, with no basket or admin menu', () => {
+        renderApp('/')
+        expect(within(header()).getByRole('link', { name: 'התחברות' })).toHaveAttribute('href', '/login')
+        expect(within(header()).getByRole('link', { name: 'הרשמה' })).toHaveAttribute('href', '/register')
+        expect(within(header()).queryByRole('link', { name: 'סל הקניות' })).toBeNull()
+        expect(within(mainNav()).queryByRole('button', { name: /ניהול/ })).toBeNull()
+    })
+
+    it('shows the basket and the user menu to a signed-in customer, without the admin menu', () => {
+        renderApp('/', { as: 'user' })
+        expect(within(header()).getByRole('link', { name: 'סל הקניות' })).toHaveAttribute('href', '/basket')
+        expect(within(header()).getByRole('button', { name: /רחל/ })).toBeInTheDocument()
+        expect(within(header()).queryByRole('link', { name: 'התחברות' })).toBeNull()
+        expect(within(mainNav()).queryByRole('button', { name: /ניהול/ })).toBeNull()
+    })
+
+    it('opens the user menu with orders, profile and sign-out', () => {
+        renderApp('/', { as: 'user' })
+        fireEvent.click(within(header()).getByRole('button', { name: /רחל/ }))
+        const menu = screen.getByRole('menu')
+        expect(within(menu).getByText('שלום, רחל לוי')).toBeInTheDocument()
+        expect(within(menu).getByRole('menuitem', { name: 'ההזמנות שלי' })).toHaveAttribute('href', '/my-orders')
+        expect(within(menu).getByRole('menuitem', { name: 'הפרופיל שלי' })).toHaveAttribute('href', '/profile')
+    })
+
+    it('closes an open menu with Escape', () => {
+        renderApp('/', { as: 'user' })
+        fireEvent.click(within(header()).getByRole('button', { name: /רחל/ }))
+        expect(screen.getByRole('menu')).toBeInTheDocument()
+        fireEvent.keyDown(document, { key: 'Escape' })
+        expect(screen.queryByRole('menu')).toBeNull()
+    })
+
+    it('signs out: calls the API, clears the session and returns to the home page', async () => {
+        const { api } = renderApp('/allProduct', { as: 'user' })
+        fireEvent.click(within(header()).getByRole('button', { name: /רחל/ }))
+        fireEvent.click(screen.getByRole('menuitem', { name: 'יציאה' }))
+        await waitFor(() => expect(currentPath()).toBe('/'))
+        expect(api.callsTo('POST /user/logout')).toHaveLength(1)
+        expect(within(header()).getByRole('link', { name: 'התחברות' })).toBeInTheDocument()
+    })
+
+    it('gives an admin the management menu with every admin page', () => {
+        renderApp('/', { as: 'admin' })
+        fireEvent.click(within(mainNav()).getByRole('button', { name: /ניהול/ }))
+        const items = within(screen.getByRole('menu')).getAllByRole('menuitem')
+        expect(items.map((i) => i.getAttribute('href'))).toEqual([
+            '/admin-orders', '/admin-quotes', '/adminproduct', '/bundle-manager', '/admin-seasons', '/adminusers'
+        ])
+    })
+
+    it('opens the mobile drawer with the same links, and closes it after navigating', async () => {
+        renderApp('/', { as: 'user' })
+        fireEvent.click(screen.getByRole('button', { name: 'פתיחת תפריט' }))
+        const drawer = screen.getByRole('dialog', { name: 'תפריט' })
+        expect(within(drawer).getByRole('link', { name: 'סל הקניות' })).toBeInTheDocument()
+        expect(within(drawer).getByRole('link', { name: 'ההזמנות שלי' })).toBeInTheDocument()
+        fireEvent.click(within(drawer).getByRole('link', { name: 'המוצרים' }))
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'תפריט' })).toBeNull())
+        expect(currentPath()).toBe('/allProduct')
+    })
+
+    it('navigates between pages from the main links', async () => {
+        renderApp('/')
+        fireEvent.click(within(mainNav()).getByRole('link', { name: 'המוצרים' }))
+        expect(await screen.findByRole('heading', { name: 'המוצרים שלנו' })).toBeInTheDocument()
+        fireEvent.click(within(mainNav()).getByRole('link', { name: 'דף הבית' }))
+        expect(await screen.findByRole('heading', { name: 'שלושה צעדים להזמנה' })).toBeInTheDocument()
+    })
+})
+
+describe('Footer and call button', () => {
+    it('show the phone, the e-mail and the main links on every page', () => {
+        renderApp('/allProduct')
+        const footer = screen.getByRole('contentinfo')
+        expect(within(footer).getByRole('link', { name: /052-7194680/ })).toHaveAttribute('href', 'tel:0527194680')
+        expect(within(footer).getByText(/100happily@gmail.com/)).toBeInTheDocument()
+        expect(within(footer).getByRole('link', { name: 'כל המוצרים' })).toHaveAttribute('href', '/allProduct')
+        expect(screen.getByRole('link', { name: /חייגו אלינו/ })).toHaveAttribute('href', 'tel:0527194680')
+    })
+})
+
+describe('Access control', () => {
+    it.each(['/basket', '/quote-request', '/my-orders', '/profile'])('sends a guest from %s to the sign-in page', async (path) => {
+        renderApp(path)
+        await waitFor(() => expect(currentPath()).toBe('/login'))
+        expect(screen.getByRole('heading', { name: 'התחברות' })).toBeInTheDocument()
+    })
+
+    it.each(['/admin-orders', '/admin-quotes', '/adminproduct', '/adminusers', '/admin-seasons', '/bundle-manager'])(
+        'keeps a regular customer out of %s', async (path) => {
+            renderApp(path, { as: 'user' })
+            await waitFor(() => expect(currentPath()).toBe('/'))
+        }
+    )
+
+    it('lets an admin open the admin pages', async () => {
+        renderApp('/admin-orders', { as: 'admin', routes: { 'GET /order/admin': () => [] } })
+        await waitFor(() => expect(currentPath()).toBe('/admin-orders'))
+    })
+})
+
+describe('Expired session', () => {
+    it('tells the customer to sign in again and signs them out when the server rejects the session', async () => {
+        // jsdom can't follow the full-page redirect to /login; that part is the browser's job.
+        const consoleError = console.error
+        console.error = (...args) => { if (!String(args[0]?.message || args[0]).includes('Not implemented: navigation')) consoleError(...args) }
+        renderApp('/basket', { as: 'user', routes: { 'GET /basket': () => reply(401, { message: 'Unauthorized' }) } })
+        await waitFor(() => expect(window.alert).toHaveBeenCalledWith('החיבור פקע, נא להתחבר מחדש'))
+        await waitFor(() => expect(within(header()).getByRole('link', { name: 'התחברות' })).toBeInTheDocument())
+        console.error = consoleError
+    })
+})
+
+describe('Unknown addresses', () => {
+    it('show the 404 page, whose home button goes to the home page', async () => {
+        renderApp('/no-such-page')
+        expect(screen.getByRole('heading', { name: 'הדף לא נמצא' })).toBeInTheDocument()
+        fireEvent.click(screen.getByRole('button', { name: /חזרה לדף הבית/ }))
+        await waitFor(() => expect(currentPath()).toBe('/'))
+    })
+})
