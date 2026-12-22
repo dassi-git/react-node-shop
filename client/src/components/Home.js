@@ -6,6 +6,7 @@ import useWheelScrollX from '../hooks/useWheelScrollX';
 import { galleryItems, imageUrl } from './gallery/galleryData';
 import { GalleryTile, useLightbox } from './gallery/Gallery';
 import { responsiveProps } from '../utils/responsiveImage';
+import { KASHRUT_TEXT } from './cpmponents/Kashrut';
 
 // The opening photo is shown at once; the others load after it and cross-fade in turn.
 // hero-* are crops of gallery photos framed so the watermark stays clear of the heading.
@@ -143,6 +144,11 @@ const Home = () => {
                     <li><i className="pi pi-sun" aria-hidden="true" />פירות טריים</li>
                     <li><i className="pi pi-truck" aria-hidden="true" />משלוח לאירוע</li>
                 </ul>
+                <p className="home-kashrut">
+                    <i className="pi pi-verified" aria-hidden="true" />
+                    <span>{KASHRUT_TEXT}</span>
+                    <Link to="/about" className="text-link">קצת עלינו <i className="pi pi-arrow-left" aria-hidden="true" /></Link>
+                </p>
             </section>
 
             <section className="home-chapters" aria-label="עיצובים לפי סוג אירוע">

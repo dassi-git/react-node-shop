@@ -1,0 +1,28 @@
+.kashrut-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.7rem 1.25rem 0.7rem 1.5rem;
+    border: 1px solid var(--hp-line-strong);
+    border-radius: 999px;
+    background: var(--hp-surface);
+    color: var(--hp-ink);
+    text-align: start;
+}
+
+.kashrut-seal {
+    flex: 0 0 auto;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--hp-gold-50);
+    color: #b5781c;
+    font-size: 1.15rem;
+}
+
+.kashrut-copy { display: grid; gap: 0.1rem; line-height: 1.35; }
+.kashrut-label { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; color: var(--hp-muted); }
+.kashrut-names { font-weight: 600; font-size: 1rem; }
+.kashrut-sep { color: var(--hp-gold); font-weight: 700; }

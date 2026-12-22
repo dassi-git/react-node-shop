@@ -69,3 +69,14 @@
     .site-footer-inner { grid-template-columns: 1fr 1fr; gap: 2rem; padding-top: 2.75rem; }
     .footer-brand { grid-column: 1 / -1; }
 }
+
+.footer-brand .footer-kashrut {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    color: #e4d3c7;
+    font-size: 0.92rem;
+    font-weight: 500;
+}
+.footer-kashrut .pi { color: var(--hp-gold); }

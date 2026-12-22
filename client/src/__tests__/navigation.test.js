@@ -64,6 +64,38 @@ describe('Gallery page', () => {
     })
 })
 
+describe('About, FAQ and kashrut', () => {
+    it('shows the about page with the kashrut supervisions and a way to order', () => {
+        renderApp('/about')
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('עיצובי פירות')
+        const main = screen.getByRole('main')
+        expect(within(main).getAllByText(/בד"ץ העדה החרדית/).length).toBeGreaterThan(0)
+        expect(within(main).getAllByText(/הרב אפרתי/).length).toBeGreaterThan(0)
+        expect(within(main).getByRole('link', { name: /בקשת הצעת מחיר/ })).toHaveAttribute('href', '/quote-request')
+        expect(document.title).toBe('אודות | Happily')
+    })
+
+    it('opens an answer on the FAQ page when its question is clicked', () => {
+        renderApp('/faq')
+        const question = screen.getByText('איך משלמים?')
+        const item = question.closest('details')
+        expect(item).not.toHaveAttribute('open')
+        fireEvent.click(question.closest('summary'))
+        expect(item).toHaveAttribute('open')
+        expect(within(item).getByText(/בהעברה בנקאית או במזומן/)).toBeInTheDocument()
+    })
+
+    it('links to both pages from the header and the footer, and shows kashrut on the home page', () => {
+        renderApp('/')
+        expect(within(mainNav()).getByRole('link', { name: 'אודות' })).toHaveAttribute('href', '/about')
+        expect(within(mainNav()).getByRole('link', { name: 'שאלות נפוצות' })).toHaveAttribute('href', '/faq')
+        const footer = screen.getByRole('contentinfo')
+        expect(within(footer).getByRole('link', { name: 'שאלות נפוצות' })).toHaveAttribute('href', '/faq')
+        expect(within(footer).getByText(/בהשגחת בד"ץ העדה החרדית והרב אפרתי/)).toBeInTheDocument()
+        expect(within(screen.getByRole('main')).getByText(/בהשגחת בד"ץ העדה החרדית והרב אפרתי/)).toBeInTheDocument()
+    })
+})
+
 describe('Header', () => {
     it('offers sign-in and registration to guests, with no basket or admin menu', () => {
         renderApp('/')

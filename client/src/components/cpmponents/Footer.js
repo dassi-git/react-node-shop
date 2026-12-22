@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom"
 import './Footer.css'
+import { KASHRUT_TEXT } from "./Kashrut"
 
 const Footer = () => (
     <footer className="site-footer">
@@ -8,10 +9,13 @@ const Footer = () => (
                 <span className="footer-wordmark">happily</span>
                 <p>אירוע. שמחה. יופי.</p>
                 <p className="footer-blurb">מגשי פירות, מגשים אישיים ועיצובי פירות לאירועים, בהזמנה אישית.</p>
+                <p className="footer-kashrut"><i className="pi pi-verified" aria-hidden="true" /> {KASHRUT_TEXT}</p>
             </div>
             <nav className="footer-col" aria-label="קישורים">
                 <h3>באתר</h3>
                 <Link to="/allProduct">כל המוצרים</Link>
+                <Link to="/about">אודות</Link>
+                <Link to="/faq">שאלות נפוצות</Link>
                 <Link to="/quote-request">בקשת הצעת מחיר</Link>
                 <Link to="/my-orders">ההזמנות שלי</Link>
             </nav>

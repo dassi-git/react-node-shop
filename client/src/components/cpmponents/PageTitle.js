@@ -9,6 +9,8 @@ const titles = {
     '/': SITE_TITLE,
     '/allProduct': 'המוצרים',
     '/gallery': 'גלריית עיצובים',
+    '/about': 'אודות',
+    '/faq': 'שאלות נפוצות',
     '/basket': 'סל הקניות',
     '/allProduct/basket': 'סל הקניות',
     '/quote-request': 'בקשת הצעת מחיר',
