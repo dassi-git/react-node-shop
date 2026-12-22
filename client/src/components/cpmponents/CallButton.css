@@ -1,0 +1,80 @@
+.call-fab {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 0.45rem 0.45rem 1.1rem;
+  border-radius: 999px;
+  background: var(--hp-brand-600, #8a4841);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 10px 28px rgba(42, 30, 27, 0.22), 0 2px 6px rgba(42, 30, 27, 0.12);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.call-fab:hover,
+.call-fab:focus-visible {
+  background: var(--hp-ink, #2a1e1b);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(42, 30, 27, 0.28);
+}
+
+.call-fab:focus-visible {
+  outline: 3px solid var(--hp-gold, #c9a45c);
+  outline-offset: 3px;
+}
+
+.call-fab-icon {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 1.05rem;
+}
+
+.call-fab-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.call-fab-text small {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.call-fab-text strong {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  direction: ltr;
+}
+
+/* Phones: a compact round button so it never covers content */
+@media (max-width: 640px) {
+  .call-fab {
+    left: 1rem;
+    bottom: 1rem;
+    padding: 0;
+    gap: 0;
+  }
+  .call-fab-icon {
+    width: 3.25rem;
+    height: 3.25rem;
+    background: transparent;
+    font-size: 1.25rem;
+  }
+  .call-fab-text {
+    display: none;
+  }
+}
+
+@media print {
+  .call-fab { display: none; }
+}
