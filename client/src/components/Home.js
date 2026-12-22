@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useGetAllProductQuery } from '../features/product/productSlice';
 import './Home.css';
+import useWheelScrollX from '../hooks/useWheelScrollX';
 
 const imageBase = process.env.REACT_APP_API_URL ?? 'http://localhost:8888';
 const imageUrl = (path) => (path ? encodeURI(`${imageBase}${path.startsWith('/') ? '' : '/'}${path}`) : '/logo.png');
@@ -32,6 +33,7 @@ const steps = [
 const formatPrice = (value) => `₪${Number(value || 0).toLocaleString('he-IL')}`;
 
 const Home = () => {
+    const categoriesRef = useWheelScrollX();
     const { data: products = [], isLoading } = useGetAllProductQuery();
 
     const categories = useMemo(() => {
@@ -91,7 +93,7 @@ const Home = () => {
                         </div>
                         <Link to="/allProduct" className="text-link">לכל המוצרים <i className="pi pi-arrow-left" aria-hidden="true" /></Link>
                     </div>
-                    <div className="home-categories">
+                    <div className="home-categories" ref={categoriesRef}>
                         {categories.map((category) => (
                             <Link
                                 key={category.name}

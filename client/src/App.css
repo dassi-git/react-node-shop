@@ -24,7 +24,25 @@
 
 img { max-width: 100%; }
 
-::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-track { background: var(--hp-bg); }
-::-webkit-scrollbar-thumb { background: #d8c9ba; border-radius: 10px; border: 2px solid var(--hp-bg); }
-::-webkit-scrollbar-thumb:hover { background: #bfae9d; }
+/* Page scrollbar: wide enough to grab with a mouse and visible against the cream background */
+::-webkit-scrollbar { width: 14px; height: 14px; }
+::-webkit-scrollbar-track { background: #f3ece4; }
+::-webkit-scrollbar-thumb {
+  background: #bfa197;
+  border-radius: 10px;
+  border: 3px solid #f3ece4;
+  min-height: 48px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--hp-brand); }
+::-webkit-scrollbar-thumb:active { background: var(--hp-brand-600); }
+
+/* Firefox */
+@supports (-moz-appearance: none) {
+  html { scrollbar-color: #bfa197 #f3ece4; scrollbar-width: auto; }
+}
+
+/* Smooth jumps (back to top, in-page links); off for visitors who ask for less motion */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

@@ -5,6 +5,7 @@ import { useGetAllProductQuery } from "./productSlice"
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import './allProduct.css';
 import './catalog.css';
+import useWheelScrollX from '../../hooks/useWheelScrollX';
 import { Button } from 'primereact/button';
 import { DataView, DataViewLayoutOptions } from 'primereact/dataview';
 import { Rating } from 'primereact/rating';
@@ -26,6 +27,7 @@ import { useUpdeteProductMutation } from "../basket/basketSlise";
 import useAuth from '../user/useAuth';
 
 const AllProduct = () => {
+    const chipsRef = useWheelScrollX();
     const navigate = useNavigate();
     const { data: products = [], isError, isLoading, refetch } = useGetAllProductQuery()
     const normalizedProducts = useMemo(
@@ -321,7 +323,7 @@ const AllProduct = () => {
 
             <main className="cat-main">
                 <div className="cat-toolbar">
-                    <div className="cat-chips" role="tablist" aria-label="קטגוריות">
+                    <div className="cat-chips" ref={chipsRef} role="tablist" aria-label="קטגוריות">
                         {categoryOptions.map((category) => (
                             <button
                                 key={category}
