@@ -1,14 +1,14 @@
 import { Link } from "react-router-dom"
-import './Accessibility.css'
+import './LegalPage.css'
 
 const UPDATED = "22.12.2026"
 
 const Accessibility = () => (
-    <article className="a11y-page" aria-labelledby="a11y-title">
-        <header className="a11y-head">
-            <p className="a11y-eyebrow">נגישות</p>
+    <article className="legal-page" aria-labelledby="a11y-title">
+        <header className="legal-head">
+            <p className="legal-eyebrow">נגישות</p>
             <h1 id="a11y-title">הצהרת נגישות</h1>
-            <p className="a11y-lead">
+            <p className="legal-lead">
                 חשוב לנו שכל אחד ואחת יוכלו להזמין ולהתרשם מהעבודות של Happily בקלות ובנוחות,
                 כולל אנשים עם מוגבלות. האתר נבנה מתוך מחשבה על נגישות, ואנחנו ממשיכים לשפר אותו.
             </p>
@@ -54,15 +54,15 @@ const Accessibility = () => (
                 נתקלתם בבעיה או שיש לכם הצעה לשיפור? נשמח לשמוע ולטפל.
                 כדאי לציין באיזה עמוד הייתה הבעיה, מה ניסיתם לעשות, ובאיזה דפדפן או טכנולוגיה מסייעת השתמשתם.
             </p>
-            <ul className="a11y-contact-list">
+            <ul className="legal-contact-list">
                 <li>טלפון: <a href="tel:0527194680">052-7194680</a></li>
                 <li>מייל: <a href="mailto:100happily@gmail.com">100happily@gmail.com</a></li>
             </ul>
         </section>
 
-        <footer className="a11y-foot">
+        <footer className="legal-foot">
             <p>הצהרה זו עודכנה לאחרונה בתאריך {UPDATED}.</p>
-            <Link to="/" className="a11y-back">חזרה לדף הבית</Link>
+            <Link to="/" className="legal-back">חזרה לדף הבית</Link>
         </footer>
     </article>
 )

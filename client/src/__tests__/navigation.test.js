@@ -217,3 +217,53 @@ describe('Accessibility', () => {
         expect(main).toHaveAttribute('tabindex', '-1')
     })
 })
+
+describe('Privacy policy and terms', () => {
+    const legalNav = () => within(screen.getByRole('contentinfo')).getByRole('navigation', { name: 'מידע משפטי' })
+
+    it('links to the terms, the privacy policy and the accessibility statement from every page', () => {
+        renderApp('/allProduct')
+        const links = within(legalNav()).getAllByRole('link')
+        expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+            ['תקנון', '/terms'],
+            ['מדיניות פרטיות', '/privacy'],
+            ['הצהרת נגישות', '/accessibility']
+        ])
+    })
+
+    it('opens the privacy policy from the footer', async () => {
+        renderApp('/')
+        fireEvent.click(within(legalNav()).getByRole('link', { name: 'מדיניות פרטיות' }))
+        expect(await screen.findByRole('heading', { level: 1, name: 'מדיניות פרטיות' })).toBeInTheDocument()
+        expect(currentPath()).toBe('/privacy')
+    })
+
+    it('says what is collected, which cookies are used, and that no card details are kept', () => {
+        renderApp('/privacy')
+        for (const heading of ['איזה מידע נאסף', 'למה המידע משמש', 'שירותים חיצוניים שהאתר נעזר בהם', 'עוגיות (Cookies)', 'הזכויות שלכם', 'יצירת קשר']) {
+            expect(screen.getByRole('heading', { level: 2, name: heading })).toBeInTheDocument()
+        }
+        expect(screen.getByText(/אינו אוסף ואינו שומר פרטי כרטיס אשראי/)).toBeInTheDocument()
+        const cookies = screen.getByRole('heading', { name: 'עוגיות (Cookies)' }).closest('section')
+        expect(within(cookies).getByText('accessToken')).toBeInTheDocument()
+        expect(within(cookies).getByText('csrfToken')).toBeInTheDocument()
+        expect(screen.getByText(/עודכנה לאחרונה בתאריך \d{2}\.\d{2}\.\d{4}/)).toBeInTheDocument()
+    })
+
+    it('opens the terms from the footer', async () => {
+        renderApp('/')
+        fireEvent.click(within(legalNav()).getByRole('link', { name: 'תקנון' }))
+        expect(await screen.findByRole('heading', { level: 1, name: 'תקנון האתר' })).toBeInTheDocument()
+        expect(currentPath()).toBe('/terms')
+    })
+
+    it('explains that the quote, not the site price, is binding, and links to privacy and accessibility', () => {
+        renderApp('/terms')
+        expect(screen.getByText(/המחיר המחייב הוא המחיר שבהצעת המחיר שאישרתם/)).toBeInTheDocument()
+        const more = screen.getByRole('heading', { name: 'פרטיות ונגישות' }).closest('section')
+        expect(within(more).getByRole('link', { name: 'מדיניות הפרטיות' })).toHaveAttribute('href', '/privacy')
+        expect(within(more).getByRole('link', { name: 'הצהרת הנגישות' })).toHaveAttribute('href', '/accessibility')
+        const contact = screen.getByRole('heading', { level: 2, name: 'יצירת קשר' }).closest('section')
+        expect(within(contact).getByRole('link', { name: '052-7194680' })).toHaveAttribute('href', 'tel:0527194680')
+    })
+})

@@ -24,6 +24,8 @@ import AdminUserList from './features/user/AdminUserList';
 import UserProfile from './features/user/UserProfile';
 import NotFound from './components/cpmponents/NotFound';
 import Accessibility from './components/cpmponents/Accessibility';
+import Privacy from './components/cpmponents/Privacy';
+import Terms from './components/cpmponents/Terms';
 import RequireAuth from './components/cpmponents/RequireAuth';
 import RequireAdmin from './components/cpmponents/RequireAdmin';
 import QuoteRequestPage from './features/order/QuoteRequestPage';
@@ -68,6 +70,8 @@ function App() {
             <Route path="/allProduct" element={<AllProduct />} />
             <Route path="/gallery" element={<Gallery />} />
             <Route path="/accessibility" element={<Accessibility />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
             <Route path="/product/:id" element={<ProductDetail />} />
             <Route path="/quote-request" element={
               <RequireAuth>

@@ -3,7 +3,7 @@ import Nav from "./Nav"
 import Footer from "./Footer"
 import CallButton from "./CallButton"
 import Motion from "./Motion"
-import "./Accessibility.css"
+import "./LegalPage.css"
 import { ScrollToTopOnNavigate, BackToTop, EdgeScroll, DragScroll } from "./ScrollHelpers"
 
 const Layout = () => {

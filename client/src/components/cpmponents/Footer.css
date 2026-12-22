@@ -53,8 +53,17 @@
     margin: 0 auto;
     padding: 1.25rem 1.5rem;
     font-size: 0.85rem;
-    color: #8f7f78;
+    color: #a99890;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.75rem 2rem;
 }
+
+.footer-legal { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.footer-legal a { color: #d9ccc4; text-decoration: none; }
+.footer-legal a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 720px) {
     .site-footer-inner { grid-template-columns: 1fr 1fr; gap: 2rem; padding-top: 2.75rem; }

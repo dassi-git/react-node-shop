@@ -5,6 +5,30 @@ const Payment = require('../models/Payment')
 const Basket = require('../models/Basket')
 const mongoose = require('mongoose')
 const { resolveSeasonalSelections } = require('../services/fruitSeasonService')
+const User = require('../models/User')
+const { sendNewOrderAdminEmail } = require('../config/emailService')
+
+const NOTIFY_TIMEOUT_MS = 8000
+
+// Emails the business about a new quote request. Never fails the order:
+// the request is already saved, and the admin page lists it either way.
+const notifyAdminOfNewOrder = async (order, userId) => {
+    let timer
+    try {
+        const customer = await User.findById(userId).select('name email phone').lean()
+        const timeout = new Promise((resolve) => {
+            timer = setTimeout(() => resolve({ success: false, error: 'timed out' }), NOTIFY_TIMEOUT_MS)
+        })
+        const result = await Promise.race([sendNewOrderAdminEmail({ order, customer: customer || {} }), timeout])
+        if (!result?.success && !result?.skipped) console.warn('New order notification was not sent:', result?.error)
+        return result
+    } catch (error) {
+        console.warn('New order notification failed:', error.message)
+        return { success: false, error: error.message }
+    } finally {
+        clearTimeout(timer)
+    }
+}
 
 const ORDER_STATUS_TRANSITIONS = {
     draft: ['quote_requested', 'cancelled'],
@@ -153,6 +177,8 @@ const createOrder = async (req, res) => {
             await session.endSession()
         }
 
+        // Awaited so it finishes before a serverless function is frozen after the response.
+        await notifyAdminOfNewOrder(createdOrder, req.user._id)
         return res.status(201).json({ message: 'Order created successfully', order: createdOrder })
     } catch (error) {
         console.error('Error creating order:', error)
