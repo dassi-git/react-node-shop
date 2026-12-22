@@ -46,6 +46,10 @@ app.get('/health', (req, res) => {
     res.json({ status: 'ok' })
 })
 
+const seoController = require('./controllers/seoController')
+app.get('/sitemap.xml', seoController.getSitemap)
+app.get('/robots.txt', seoController.getRobots)
+
 app.get('/ready', (req, res) => {
     const ready = mongoose.connection.readyState === 1
     res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'not_ready', database: ready ? 'connected' : 'disconnected' })
