@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useLocation, useNavigationType } from "react-router-dom"
 import "./ScrollHelpers.css"
 
@@ -12,6 +12,104 @@ export const ScrollToTopOnNavigate = () => {
     }, [pathname, navType])
 
     return null
+}
+
+// Edge scrolling: resting the mouse near the bottom of the window scrolls the page down,
+// and just below the header scrolls it up. Faster the closer to the edge.
+// Mouse (fine pointer) only; paused over the corner buttons, form fields, dialogs and the menus,
+// while a mouse button is held (the browser's own drag-scroll takes over) and outside the window.
+const EDGE_ZONE = 64        // px from the edge where scrolling starts
+const EDGE_DELAY = 250      // ms the mouse must rest in the zone first
+const EDGE_MIN_SPEED = 2    // px per frame at the inner edge of the zone
+const EDGE_MAX_SPEED = 18   // px per frame right at the window edge
+// Fixed controls and form fields the visitor may be aiming at; ordinary in-page links don't pause it
+const PAUSE_OVER = '.site-header, .call-fab, .back-to-top, input, select, textarea, [contenteditable="true"], .p-dropdown, .p-dropdown-panel, .p-multiselect-panel, .p-datepicker, .p-dialog, .p-toast, .p-menu, .p-overlaypanel, .mobile-drawer'
+
+export const EdgeScroll = () => {
+    const topHint = useRef(null)
+    const bottomHint = useRef(null)
+
+    useEffect(() => {
+        if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return undefined
+
+        let dir = 0             // -1 up, 1 down, 0 none
+        let strength = 0        // 0..1, how deep into the zone
+        let since = 0           // when the mouse entered the current zone
+        let overControl = false
+        let frame = 0
+
+        const headerBottom = () => {
+            const header = document.querySelector(".site-header")
+            return header ? Math.max(0, header.getBoundingClientRect().bottom) : 0
+        }
+        const blocked = () =>
+            document.hidden ||
+            overControl ||
+            document.body.classList.contains("p-overflow-hidden") ||
+            document.querySelector(".p-dialog-mask, .mobile-drawer")
+        const canScroll = (d) => {
+            const max = document.documentElement.scrollHeight - window.innerHeight
+            return d > 0 ? window.scrollY < max - 1 : window.scrollY > 0
+        }
+        const showHint = (d) => {
+            if (topHint.current) {
+                topHint.current.style.top = `${headerBottom()}px`
+                topHint.current.classList.toggle("is-active", d < 0)
+            }
+            if (bottomHint.current) bottomHint.current.classList.toggle("is-active", d > 0)
+        }
+
+        const tick = () => {
+            frame = 0
+            if (!dir) { showHint(0); return }
+            const ready = performance.now() - since >= EDGE_DELAY
+            if (!blocked() && ready && canScroll(dir)) {
+                const speed = EDGE_MIN_SPEED + (EDGE_MAX_SPEED - EDGE_MIN_SPEED) * strength * strength
+                window.scrollBy({ top: dir * speed, behavior: "instant" })
+                showHint(dir)
+            } else {
+                showHint(0)
+            }
+            frame = requestAnimationFrame(tick)
+        }
+        const start = () => { if (!frame) frame = requestAnimationFrame(tick) }
+        const stop = () => { dir = 0; showHint(0) }
+
+        const onMove = (e) => {
+            if (e.buttons) { stop(); return }
+            overControl = !!(e.target instanceof Element && e.target.closest(PAUSE_OVER))
+            const y = e.clientY
+            const hb = headerBottom()
+            const h = window.innerHeight
+            let next = 0
+            if (y > h - EDGE_ZONE) { next = 1; strength = Math.min(1, (y - (h - EDGE_ZONE)) / EDGE_ZONE) }
+            else if (y >= hb && y < hb + EDGE_ZONE) { next = -1; strength = Math.min(1, (hb + EDGE_ZONE - y) / EDGE_ZONE) }
+            if (next !== dir) { dir = next; since = performance.now() }
+            if (dir) start()
+        }
+        const onLeave = (e) => { if (!e.relatedTarget) stop() }
+
+        document.addEventListener("mousemove", onMove, { passive: true })
+        document.addEventListener("mouseout", onLeave)
+        window.addEventListener("blur", stop)
+        return () => {
+            document.removeEventListener("mousemove", onMove)
+            document.removeEventListener("mouseout", onLeave)
+            window.removeEventListener("blur", stop)
+            if (frame) cancelAnimationFrame(frame)
+        }
+    }, [])
+
+    return (
+        <>
+            <div ref={topHint} className="edge-scroll-hint edge-scroll-hint--top" aria-hidden="true">
+                <i className="pi pi-chevron-up" />
+            </div>
+            <div ref={bottomHint} className="edge-scroll-hint edge-scroll-hint--bottom" aria-hidden="true">
+                <i className="pi pi-chevron-down" />
+            </div>
+        </>
+    )
 }
 
 // "Back to top" button that appears once the visitor has scrolled down a long page.
