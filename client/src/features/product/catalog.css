@@ -1,0 +1,562 @@
+/* Catalog page (allProduct.js) */
+.cat-page {
+    --cat-bg: #faf8f5;
+    --cat-surface: #ffffff;
+    --cat-ink: #1c1917;
+    --cat-muted: #78716c;
+    --cat-line: #e7e2dc;
+    --cat-accent: #d9480f;
+    --cat-accent-soft: #fff1e8;
+    --cat-radius: 20px;
+    min-height: calc(100vh - 80px);
+    background: var(--cat-bg);
+    color: var(--cat-ink);
+    font-family: 'Heebo', sans-serif;
+}
+
+/* Hero */
+.cat-hero {
+    padding: 3.5rem 1.5rem 2rem;
+}
+
+.cat-hero-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    text-align: right;
+}
+
+.cat-eyebrow {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--cat-accent);
+    letter-spacing: 0.02em;
+    margin-bottom: 0.75rem;
+}
+
+.cat-hero h1 {
+    margin: 0 0 0.75rem;
+    font-family: 'Heebo', sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--cat-ink);
+}
+
+.cat-hero p {
+    margin: 0;
+    max-width: 560px;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--cat-muted);
+}
+
+.cat-main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 1.5rem 4rem;
+}
+
+/* Toolbar */
+.cat-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--cat-line);
+}
+
+.cat-chips {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px;
+}
+
+.cat-chips::-webkit-scrollbar {
+    display: none;
+}
+
+.cat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--cat-line);
+    border-radius: 999px;
+    background: var(--cat-surface);
+    color: var(--cat-ink);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.cat-chip:hover {
+    border-color: var(--cat-ink);
+}
+
+.cat-chip.active {
+    background: var(--cat-ink);
+    border-color: var(--cat-ink);
+    color: #fff;
+}
+
+.cat-chip-count {
+    font-size: 0.75rem;
+    font-weight: 500;
+    opacity: 0.6;
+}
+
+.cat-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.cat-search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 42px;
+    padding: 0 0.9rem;
+    border: 1px solid var(--cat-line);
+    border-radius: 999px;
+    background: var(--cat-surface);
+    color: var(--cat-muted);
+    transition: border-color 0.2s ease;
+}
+
+.cat-search:focus-within {
+    border-color: var(--cat-ink);
+}
+
+.cat-search input {
+    width: 170px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    font-size: 0.92rem;
+    color: var(--cat-ink);
+}
+
+.cat-page .cat-sort.p-dropdown {
+    height: 42px;
+    border: 1px solid var(--cat-line);
+    border-radius: 999px;
+    background: var(--cat-surface);
+    box-shadow: none;
+}
+
+.cat-page .cat-sort .p-dropdown-label {
+    display: flex;
+    align-items: center;
+    padding: 0 1rem;
+    font-size: 0.92rem;
+}
+
+.cat-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 42px;
+    padding: 0 1rem;
+    border: 1px solid var(--cat-line);
+    border-radius: 999px;
+    background: var(--cat-surface);
+    color: var(--cat-ink);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cat-filter-toggle.open,
+.cat-filter-toggle:hover {
+    border-color: var(--cat-ink);
+}
+
+.cat-filter-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 999px;
+    background: var(--cat-accent);
+    color: #fff;
+    font-size: 0.72rem;
+}
+
+/* Filters panel */
+.cat-filters {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--cat-line);
+    border-radius: var(--cat-radius);
+    background: var(--cat-surface);
+}
+
+.cat-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 170px;
+}
+
+.cat-filter-field label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--cat-muted);
+}
+
+.cat-filter-price {
+    flex: 1;
+    min-width: 220px;
+    padding-bottom: 0.6rem;
+}
+
+.cat-page .cat-filters .p-slider .p-slider-range {
+    background: var(--cat-ink);
+}
+
+.cat-page .cat-filters .p-slider .p-slider-handle {
+    border-color: var(--cat-ink);
+}
+
+.cat-reset {
+    border: none;
+    background: none;
+    padding: 0.5rem 0;
+    color: var(--cat-accent);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+}
+
+.cat-results {
+    margin: 1.5rem 0 1rem;
+    font-size: 0.9rem;
+    color: var(--cat-muted);
+}
+
+/* Grid and cards */
+.cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 2rem 1.5rem;
+}
+
+.cat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-width: 0;
+}
+
+.cat-card-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: var(--cat-radius);
+    background: #efe9e2;
+}
+
+.cat-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s ease;
+}
+
+.cat-card:hover .cat-card-media img {
+    transform: scale(1.04);
+}
+
+.cat-skeleton-media.p-skeleton {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 4 / 5;
+}
+
+.cat-card-flags {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    display: flex;
+    gap: 0.4rem;
+}
+
+.cat-flag {
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--cat-ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    backdrop-filter: blur(6px);
+}
+
+.cat-flag.warn {
+    background: var(--cat-accent);
+    color: #fff;
+}
+
+.cat-flag.muted {
+    background: rgba(28, 25, 23, 0.75);
+    color: #fff;
+}
+
+.cat-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0 0.15rem;
+}
+
+.cat-card-category {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--cat-muted);
+}
+
+.cat-card-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--cat-ink);
+    text-decoration: none;
+}
+
+.cat-card-name:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.cat-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.15rem;
+}
+
+.cat-card-price {
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.cat-card-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--cat-muted);
+}
+
+.cat-card-rating .pi {
+    font-size: 0.8rem;
+    color: #f59e0b;
+}
+
+.cat-card-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: auto;
+}
+
+.cat-card-button {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 44px;
+    border: 1px solid var(--cat-ink);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--cat-ink);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.cat-card-button:hover:not(:disabled) {
+    background: var(--cat-ink);
+    color: #fff;
+}
+
+.cat-card-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.cat-card-edit {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--cat-line);
+    border-radius: 999px;
+    background: var(--cat-surface);
+    color: var(--cat-muted);
+    cursor: pointer;
+}
+
+.cat-card-button:focus-visible,
+.cat-card-edit:focus-visible,
+.cat-chip:focus-visible,
+.cat-filter-toggle:focus-visible,
+.cat-card-media:focus-visible,
+.cat-card-name:focus-visible {
+    outline: 2px solid var(--cat-accent);
+    outline-offset: 3px;
+}
+
+/* Empty state and pagination */
+.cat-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 4rem 1rem;
+    text-align: center;
+    color: var(--cat-muted);
+}
+
+.cat-empty .pi {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.cat-empty h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    color: var(--cat-ink);
+}
+
+.cat-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 3rem;
+    color: var(--cat-muted);
+}
+
+.cat-pagination button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid var(--cat-line);
+    border-radius: 999px;
+    background: var(--cat-surface);
+    font: inherit;
+    cursor: pointer;
+}
+
+.cat-pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cat-card-media img {
+        transition: none;
+    }
+}
+
+/* Mobile */
+@media (max-width: 720px) {
+    .cat-hero {
+        padding: 2rem 1rem 1.25rem;
+    }
+
+    .cat-main {
+        padding: 0 1rem 3rem;
+    }
+
+    .cat-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .cat-chips,
+    .cat-tools {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .cat-search input {
+        min-width: 0;
+    }
+
+    .cat-tools {
+        flex-wrap: wrap;
+    }
+
+    .cat-search {
+        flex: 1 1 100%;
+    }
+
+    .cat-search input {
+        width: 100%;
+    }
+
+    .cat-page .cat-sort.p-dropdown,
+    .cat-filter-toggle {
+        flex: 1;
+    }
+
+    .cat-filter-toggle {
+        justify-content: center;
+    }
+
+    .cat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem 0.9rem;
+    }
+
+    .cat-card-media {
+        border-radius: 16px;
+    }
+
+    .cat-card-name {
+        font-size: 0.95rem;
+    }
+
+    .cat-card-price {
+        font-size: 1rem;
+    }
+
+    .cat-card-button {
+        height: 40px;
+        font-size: 0.82rem;
+    }
+
+    .cat-flag {
+        font-size: 0.68rem;
+        padding: 0.25rem 0.55rem;
+    }
+
+    .cat-filter-field {
+        min-width: 0;
+        flex: 1 1 100%;
+    }
+}

@@ -4,6 +4,7 @@
 import { useGetAllProductQuery } from "./productSlice"
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import './allProduct.css';
+import './catalog.css';
 import { Button } from 'primereact/button';
 import { DataView, DataViewLayoutOptions } from 'primereact/dataview';
 import { Rating } from 'primereact/rating';
@@ -44,7 +45,7 @@ const AllProduct = () => {
     const toast = useRef(null);
     const [addingProductId, setAddingProductId] = useState(null);
 
-    const [layout, setLayout] = useState('grid');
+    const [showFilters, setShowFilters] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [searchTerm, setSearchTerm] = useState('');
     const [priceRange, setPriceRange] = useState([0, 1000]);
@@ -193,395 +194,222 @@ const AllProduct = () => {
     };
 
 
-    const listItem = (product, index) => {
+    const imageSrc = (product) => product.image
+        ? `${process.env.REACT_APP_API_URL ?? 'http://localhost:8888'}${product.image.startsWith('/') ? '' : '/'}${product.image}`
+        : '/logo.png';
+
+    const categoryCount = (category) => category === 'All'
+        ? normalizedProducts.length
+        : normalizedProducts.filter((product) => (product.category || 'General') === category).length;
+
+    const activeFilterCount = [
+        activePriceMin > 0 || activePriceMax < maxProductPrice,
+        minimumRating > 0,
+        stockFilter !== 'all'
+    ].filter(Boolean).length;
+
+    const cardAction = (product) => {
+        if (needsConfiguration(product)) return { label: 'בחירת התאמות', icon: 'pi pi-sliders-h', onClick: () => navigate(`/product/${product._id}`) };
+        return {
+            label: addingProductId === product._id ? 'מוסיף...' : 'הוספה לסל',
+            icon: addingProductId === product._id ? 'pi pi-spin pi-spinner' : 'pi pi-shopping-bag',
+            onClick: () => addproduct(product._id)
+        };
+    };
+
+    const productCard = (product) => {
+        const action = cardAction(product);
+        const soldOut = product.inventoryStatus === 'OUTOFSTOCK';
 
         return (
-            <React.Fragment key={product._id || product.id || `list-${index}`}>
+            <article className="cat-card" key={product._id}>
+                <Link to={`/product/${product._id}`} className="cat-card-media" aria-label={product.name}>
+                    <img loading="lazy" src={imageSrc(product)} alt={product.name} />
+                    <div className="cat-card-flags">
+                        {product.isFeatured && <span className="cat-flag">מומלץ</span>}
+                        {product.inventoryStatus === 'LOWSTOCK' && <span className="cat-flag warn">כמות מוגבלת</span>}
+                        {soldOut && <span className="cat-flag muted">אזל מהמלאי</span>}
+                    </div>
+                </Link>
 
-                <div className="col-12">
-                    <div className={classNames('product-list-item flex flex-column xl:flex-row xl:align-items-start p-4 gap-4 border-round-lg', { 'border-top-1 surface-border': index !== 0 })}>
-                        <img loading="lazy" className="w-9 sm:w-16rem xl:w-10rem shadow-2 block xl:block mx-auto border-round" src={product.image ? `${process.env.REACT_APP_API_URL ?? 'http://localhost:8888'}${product.image.startsWith('/') ? '' : '/'}${product.image}` : '/logo.png'} alt={product.name} />
-
-                        <div className="flex flex-column sm:flex-row justify-content-between align-items-center xl:align-items-start flex-1 gap-4">
-                            <div className="flex flex-column align-items-center sm:align-items-start gap-3">
-                                <div className="text-2xl font-bold text-900">{product.name}</div>
-                                <Rating value={product.rating} readOnly cancel={false}></Rating>
-                                <div className="flex align-items-center gap-3">
-                                    <span className="flex align-items-center gap-2">
-                                        <i className="pi pi-tag"></i>
-                                        <span className="font-semibold">{product.category || 'General'}</span>
-                                    </span>
-                                    <Tag value={statusLabels[product.inventoryStatus] || product.inventoryStatus} severity={getSeverity(product)}></Tag>
-                                </div>
-                            </div>
-                            <div className="flex sm:flex-column align-items-center sm:align-items-end gap-3 sm:gap-2">
-                                <div className="product-price-stack">
-                                    <span className="text-2xl font-semibold">₪{product.price}</span>
-                                </div>
-                                <div className="flex gap-2">
-                                    <Button 
-                                        icon="pi pi-eye" 
-                                        className="p-button-rounded p-button-info" 
-                                        onClick={() => navigate(`/product/${product._id}`)}
-                                        tooltip="צפה במוצר"
-                                        tooltipOptions={{ position: 'top' }}
-                                    />
-                                    {isAdmin && (
-                                        <Button 
-                                            icon="pi pi-pencil" 
-                                            className="p-button-rounded p-button-warning" 
-                                            onClick={() => navigate('/updateProduct', { state: { product } })}
-                                            tooltip="ערוך מוצר"
-                                            tooltipOptions={{ position: 'top' }}
-                                        />
-                                    )}
-                                    {isUserLoggedIn ? (
-                                        <Button 
-                                            icon={needsConfiguration(product) ? "pi pi-sliders-h" : addingProductId === product._id ? "pi pi-spin pi-spinner" : "pi pi-shopping-cart"}
-                                            className="p-button-rounded" 
-                                            disabled={product.inventoryStatus === 'OUTOFSTOCK' || addingProductId === product._id} 
-                                            onClick={() => needsConfiguration(product) ? navigate(`/product/${product._id}`) : addproduct(product._id)}
-                                            loading={addingProductId === product._id}
-                                            tooltip={needsConfiguration(product) ? 'בחר התאמות' : 'הוסף לסל'}
-                                        />
-                                    ) : (
-                                        <Button 
-                                            label="התחבר" 
-                                            icon="pi pi-sign-in" 
-                                            className="p-button-sm p-button-outlined" 
-                                            onClick={() => navigate('/login')}
-                                        />
-                                    )}
-                                </div>
-                            </div>
-                        </div>
+                <div className="cat-card-info">
+                    <span className="cat-card-category">{product.category || 'General'}</span>
+                    <Link to={`/product/${product._id}`} className="cat-card-name">{product.name}</Link>
+                    <div className="cat-card-meta">
+                        <span className="cat-card-price">₪{Number(product.price || 0).toLocaleString('he-IL')}</span>
+                        <span className="cat-card-rating" aria-label={`דירוג ${Number(product.rating || 0).toFixed(1)} מתוך 5`}>
+                            <i className="pi pi-star-fill" aria-hidden="true"></i>
+                            {Number(product.rating || 0).toFixed(1)}
+                        </span>
                     </div>
                 </div>
-            </React.Fragment>
-        );
-    };
 
-
-    const gridItem = (product) => {
-
-        return (
-            <div className="products-grid-item" key={product._id}>
-                <div className="product-card p-4 border-1 surface-border surface-card border-round-xl">
-                    <div className="product-card-topline">
-                        <div className="product-card-meta">
-                            <i className="pi pi-tag"></i>
-                            <span>{product.category || 'General'}</span>
-                        </div>
-                        <Tag value={statusLabels[product.inventoryStatus] || product.inventoryStatus} severity={getSeverity(product)}></Tag>
-                    </div>
-
-                    <div className="product-card-badges">
-                        {product.isFeatured && <span className="product-badge hot">מומלץ</span>}
-                    </div>
-
-                    <div className="product-card-image-wrap">
-                        <img loading="lazy" className="product-card-image" src={product.image ? `${process.env.REACT_APP_API_URL ?? 'http://localhost:8888'}${product.image.startsWith('/') ? '' : '/'}${product.image}` : '/logo.png'} alt={product.name} />
-                    </div>
-
-                    <div className="product-card-body">
-                        <div className="product-card-name">{product.name}</div>
-                        {product.inventoryStatus === 'LOWSTOCK' && <div className="product-low-stock-warning" role="status">מלאי נמוך - מומלץ להזמין בהקדם</div>}
-                        <div className="product-card-rating-row">
-                            <Rating value={product.rating} readOnly cancel={false}></Rating>
-                            <span>{Number(product.rating || 0).toFixed(1)}</span>
-                        </div>
-                    </div>
-
-
-                    <div className="product-card-footer">
-                        <div className="product-price-stack">
-                            <span className="product-card-price">₪{product.price}</span>
-                        </div>
-
-                        <div className="product-card-actions">
-                            <Button
-                                label="הצגה"
-                                icon="pi pi-eye"
-                                className="card-view-btn"
-                                onClick={() => navigate(`/product/${product._id}`)}
-                            />
-                            {isUserLoggedIn ? (
-                                <Button
-                                    label={needsConfiguration(product) ? 'בחר התאמות' : addingProductId === product._id ? '...' : 'לקופה'}
-                                    icon={needsConfiguration(product) ? 'pi pi-sliders-h' : addingProductId === product._id ? 'pi pi-spin pi-spinner' : 'pi pi-shopping-cart'}
-                                    className="card-buy-btn"
-                                    disabled={product.inventoryStatus === 'OUTOFSTOCK' || addingProductId === product._id}
-                                    onClick={() => needsConfiguration(product) ? navigate(`/product/${product._id}`) : addproduct(product._id)}
-                                    loading={addingProductId === product._id}
-                                />
-                            ) : (
-                                <Button
-                                    label="התחבר"
-                                    icon="pi pi-sign-in"
-                                    className="card-buy-btn"
-                                    onClick={() => navigate('/login')}
-                                />
-                            )}
-
-                            {isAdmin && (
-                                <Button
-                                    icon="pi pi-pencil"
-                                    className="p-button-rounded p-button-warning card-icon-btn"
-                                    onClick={() => navigate('/updateProduct', { state: { product } })}
-                                    tooltip="ערוך מוצר"
-                                    tooltipOptions={{ position: 'top' }}
-                                />
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        );
-    };
-
-    const itemTemplate = (product, layout, index) => {
-        if (!product) {
-            return;
-        }
-
-        if (layout === 'list') return listItem(product, index);
-        else if (layout === 'grid') return gridItem(product);
-    };
-
-    const listTemplate = (products, layout) => {
-        return <div className={layout === 'grid' ? 'products-grid' : 'products-list'}>{products.map((product, index) => itemTemplate(product, layout, index))}</div>;
-    };
-
-
-    const header = () => {
-        return (
-            <div className="products-header">
-                <div className="products-count">
-                    <i className="pi pi-shopping-bag" style={{ marginLeft: '0.5rem' }}></i>
-                    {filteredProducts.length} מוצרים זמינים
-                </div>
-                <div className="products-header-actions">
-                    <div className="products-search-box">
-                        <InputText
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            placeholder="חיפוש מוצר או קטגוריה"
-                        />
-                    </div>
-                    {isUserLoggedIn && (
-                        <Button 
-                            label="לסל הקניות" 
-                            icon="pi pi-shopping-cart"
-                            className="basket-button"
-                            onClick={() => navigate('./basket')}
-                        />
+                <div className="cat-card-actions">
+                    <button type="button" className="cat-card-button" onClick={action.onClick} disabled={soldOut || addingProductId === product._id}>
+                        <i className={action.icon} aria-hidden="true"></i>
+                        <span>{action.label}</span>
+                    </button>
+                    {isAdmin && (
+                        <button type="button" className="cat-card-edit" onClick={() => navigate('/updateProduct', { state: { product } })} aria-label="עריכת מוצר" title="עריכת מוצר">
+                            <i className="pi pi-pencil" aria-hidden="true"></i>
+                        </button>
                     )}
-                    <DataViewLayoutOptions layout={layout} onChange={(e) => setLayout(e.value)} />
                 </div>
-                <div className="advanced-filters" aria-label="סינון מתקדם">
-                    <div className="advanced-filter-field price-filter">
-                        <label htmlFor="price-range-filter">טווח מחיר: ₪{activePriceMin} - ₪{activePriceMax}</label>
-                        <Slider value={[activePriceMin, activePriceMax]} onChange={(e) => setPriceRange(e.value)} range min={0} max={maxProductPrice} step={1} />
-                    </div>
-                    <div className="advanced-filter-field">
-                        <label htmlFor="rating-filter">דירוג מינימלי</label>
-                        <Dropdown id="rating-filter" value={minimumRating} options={[{ label: 'כל הדירוגים', value: 0 }, { label: '3 ומעלה', value: 3 }, { label: '4 ומעלה', value: 4 }, { label: '4.5 ומעלה', value: 4.5 }]} onChange={(e) => setMinimumRating(e.value)} />
-                    </div>
-                    <div className="advanced-filter-field">
-                        <label htmlFor="stock-filter">זמינות</label>
-                        <Dropdown id="stock-filter" value={stockFilter} options={[{ label: 'כל המוצרים', value: 'all' }, { label: 'במלאי', value: 'INSTOCK' }, { label: 'מלאי נמוך', value: 'LOWSTOCK' }]} onChange={(e) => setStockFilter(e.value)} />
-                    </div>
-                    <div className="advanced-filter-field">
-                        <label htmlFor="sort-filter">מיון</label>
-                        <Dropdown id="sort-filter" value={sortOption} options={[{ label: 'דירוג גבוה', value: 'rating' }, { label: 'מחיר: מהנמוך לגבוה', value: 'priceAsc' }, { label: 'מחיר: מהגבוה לנמוך', value: 'priceDesc' }, { label: 'החדשים ביותר', value: 'newest' }]} onChange={(e) => setSortOption(e.value)} />
-                    </div>
-                    <Button label="נקה סינון" icon="pi pi-filter-slash" className="p-button-text" onClick={resetFilters} />
-                </div>
-            </div>
+            </article>
         );
     };
 
-    const skeletonGridItem = () => {
-        return (
-            <div className="col-12 sm:col-6 lg:col-12 xl:col-4 p-2">
-                <div className="product-card p-4 border-1 surface-border surface-card border-round-xl">
-                    {/* Tag area - small rounded skeleton */}
-                    <div className="flex flex-wrap align-items-center justify-content-between gap-2">
-                        <div className="flex align-items-center gap-2">
-                            <Skeleton width="1rem" height="1rem" borderRadius="4px"></Skeleton>
-                            <Skeleton width="5rem" height="1.2rem" borderRadius="4px"></Skeleton>
-                        </div>
-                        <Skeleton width="4.5rem" height="1.5rem" borderRadius="16px"></Skeleton>
-                    </div>
-                    
-                    {/* Image and content area */}
-                    <div className="flex flex-column align-items-center gap-3 py-5">
-                        {/* Product image - large square */}
-                        <Skeleton className="w-9" height="200px" borderRadius="8px"></Skeleton>
-                        
-                        {/* Product name - thick line */}
-                        <Skeleton width="75%" height="1.75rem" borderRadius="4px"></Skeleton>
-                        
-                        {/* Rating - small circles */}
-                        <div className="flex gap-1">
-                            {Array.from({ length: 5 }).map((_, i) => (
-                                <Skeleton key={i} width="1rem" height="1rem" borderRadius="2px"></Skeleton>
-                            ))}
-                        </div>
-                    </div>
-                    
-                    {/* Price and button area */}
-                    <div className="flex align-items-center justify-content-between">
-                        <Skeleton width="4.5rem" height="1.75rem" borderRadius="4px"></Skeleton>
-                        <Skeleton shape="circle" size="3rem"></Skeleton>
-                    </div>
-                </div>
+    const skeletonCard = (key) => (
+        <div className="cat-card" key={key}>
+            <Skeleton className="cat-skeleton-media" borderRadius="20px" />
+            <div className="cat-card-info">
+                <Skeleton width="35%" height="0.8rem" />
+                <Skeleton width="80%" height="1.1rem" />
+                <Skeleton width="30%" height="1.3rem" />
             </div>
-        );
-    };
+        </div>
+    );
 
-    const skeletonListItem = () => {
-        return (
-            <div className="col-12">
-                <div className="product-list-item flex flex-column xl:flex-row xl:align-items-start p-4 gap-4 border-round-lg">
-                    {/* Product image */}
-                    <Skeleton className="w-9 sm:w-16rem xl:w-10rem" height="10rem" borderRadius="8px"></Skeleton>
-                    
-                    <div className="flex flex-column sm:flex-row justify-content-between align-items-center xl:align-items-start flex-1 gap-4" style={{width: '100%'}}>
-                        <div className="flex flex-column align-items-center sm:align-items-start gap-3" style={{flex: 1}}>
-                            {/* Product name */}
-                            <Skeleton width="70%" height="1.75rem" borderRadius="4px"></Skeleton>
-                            
-                            {/* Rating */}
-                            <div className="flex gap-1">
-                                {Array.from({ length: 5 }).map((_, i) => (
-                                    <Skeleton key={i} width="1rem" height="1rem" borderRadius="2px"></Skeleton>
-                                ))}
-                            </div>
-                            
-                            {/* Category and tag */}
-                            <div className="flex align-items-center gap-3">
-                                <div className="flex align-items-center gap-2">
-                                    <Skeleton width="1rem" height="1rem" borderRadius="4px"></Skeleton>
-                                    <Skeleton width="6rem" height="1.2rem" borderRadius="4px"></Skeleton>
-                                </div>
-                                <Skeleton width="4.5rem" height="1.5rem" borderRadius="16px"></Skeleton>
-                            </div>
-                        </div>
-                        
-                        {/* Price and button */}
-                        <div className="flex sm:flex-column align-items-center sm:align-items-end gap-3 sm:gap-2">
-                            <Skeleton width="5rem" height="1.75rem" borderRadius="4px"></Skeleton>
-                            <Skeleton shape="circle" size="3rem"></Skeleton>
-                        </div>
-                    </div>
-                </div>
+    const hero = (
+        <header className="cat-hero">
+            <div className="cat-hero-inner">
+                <span className="cat-eyebrow">Happily · מגשי פירות ועיצובים לאירועים</span>
+                <h1>המוצרים שלנו</h1>
+                <p>מגשים אישיים, מגשי אירוח ועיצובי פירות. במוצרים בהתאמה אישית מקבלים הצעת מחיר לפני התשלום.</p>
             </div>
-        );
-    };
+        </header>
+    );
 
     if (isLoading) {
         return (
-            <div className="products-page-container">
+            <div className="cat-page">
                 <Toast ref={toast} />
-                <div className="products-hero">
-                    <h1 className="products-hero-title">המוצרים שלנו</h1>
-                    <p className="products-hero-subtitle">גלה את המבחר המלא שלנו</p>
-                </div>
-                <div className="products-container">
-                    {header()}
-                    <div className="grid grid-nogutter">
-                        {layout === 'grid' 
-                            ? Array.from({ length: 6 }).map((_, i) => <React.Fragment key={`skeleton-grid-${i}`}>{skeletonGridItem()}</React.Fragment>)
-                            : Array.from({ length: 4 }).map((_, i) => <React.Fragment key={`skeleton-list-${i}`}>{skeletonListItem()}</React.Fragment>)
-                        }
+                {hero}
+                <main className="cat-main">
+                    <div className="cat-grid" aria-busy="true">
+                        {Array.from({ length: 8 }).map((_, i) => skeletonCard(`skeleton-${i}`))}
                     </div>
-                </div>
+                </main>
             </div>
         );
     }
 
-    if (isError) {
+    if (isError || products.length === 0) {
         return (
-            <div className="products-page-container">
+            <div className="cat-page">
                 <Toast ref={toast} />
-                <div className="products-hero">
-                    <h1 className="products-hero-title">המוצרים שלנו</h1>
-                    <p className="products-hero-subtitle">גלה את המבחר המלא שלנו</p>
-                </div>
-                <div className="products-container">
-                    <div className="products-empty-state">
-                        <i className="pi pi-exclamation-triangle products-empty-icon"></i>
-                        <h2 className="products-empty-title">לא הצלחנו לטעון את המוצרים</h2>
-                        <p className="products-empty-text">בדוק שהשרת פעיל ונסה שוב.</p>
-                        <Button label="נסה שוב" icon="pi pi-refresh" onClick={refetch} />
+                {hero}
+                <main className="cat-main">
+                    <div className="cat-empty">
+                        <i className={isError ? 'pi pi-exclamation-circle' : 'pi pi-inbox'} aria-hidden="true"></i>
+                        <h2>{isError ? 'לא הצלחנו לטעון את המוצרים' : 'אין מוצרים זמינים כרגע'}</h2>
+                        <p>{isError ? 'כדאי לנסות שוב בעוד רגע.' : 'מוצרים חדשים יעלו בקרוב.'}</p>
+                        {isError && <Button label="נסו שוב" icon="pi pi-refresh" onClick={refetch} />}
                     </div>
-                </div>
-            </div>
-        );
-    }
-
-    if (products.length === 0) {
-        return (
-            <div className="products-page-container">
-                <Toast ref={toast} />
-                <div className="products-hero">
-                    <h1 className="products-hero-title">המוצרים שלנו</h1>
-                    <p className="products-hero-subtitle">גלה את המבחר המלא שלנו</p>
-                </div>
-                <div className="products-container">
-                    <div className="products-empty-state">
-                        <i className="pi pi-inbox products-empty-icon"></i>
-                        <h2 className="products-empty-title">אין מוצרים זמינים כרגע</h2>
-                        <p className="products-empty-text">נסה שוב מאוחר יותר או צור קשר עם התמיכה</p>
-                    </div>
-                </div>
+                </main>
             </div>
         );
     }
 
     return (
-        <div className="products-page-container">
+        <div className="cat-page">
             <Toast ref={toast} />
-            <div className="products-hero">
-                <div className="products-hero-inner">
-                    <div className="hero-copy">
-                        <span className="hero-label">מגשי פירות • עיצובים לאירועים</span>
-                        <h1 className="products-hero-title">המוצרים שלנו</h1>
-                        <p className="products-hero-subtitle">מגשים אישיים, מגשי אירוח ועיצובי פירות. במוצרים בהתאמה אישית מקבלים הצעת מחיר לפני התשלום.</p>
-                    </div>
-                    <div className="hero-badges">
-                        <span>🍓 פירות טריים</span>
-                        <span>🎨 עיצוב לפי בחירה</span>
-                        <span>📝 הצעת מחיר אישית</span>
-                    </div>
-                </div>
-            </div>
-            <div className="products-container">
+            {hero}
 
-                <div className="category-filter-bar">
-                    {categoryOptions.map((category) => (
+            <main className="cat-main">
+                <div className="cat-toolbar">
+                    <div className="cat-chips" role="tablist" aria-label="קטגוריות">
+                        {categoryOptions.map((category) => (
+                            <button
+                                key={category}
+                                type="button"
+                                role="tab"
+                                aria-selected={selectedCategory === category}
+                                className={selectedCategory === category ? 'cat-chip active' : 'cat-chip'}
+                                onClick={() => setSelectedCategory(category)}
+                            >
+                                {category === 'All' ? 'הכול' : category}
+                                <span className="cat-chip-count">{categoryCount(category)}</span>
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="cat-tools">
+                        <label className="cat-search">
+                            <i className="pi pi-search" aria-hidden="true"></i>
+                            <input
+                                type="search"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                placeholder="חיפוש מוצר"
+                                aria-label="חיפוש מוצר"
+                            />
+                        </label>
+                        <Dropdown
+                            className="cat-sort"
+                            value={sortOption}
+                            options={[{ label: 'מומלצים', value: 'rating' }, { label: 'מחיר: מהנמוך לגבוה', value: 'priceAsc' }, { label: 'מחיר: מהגבוה לנמוך', value: 'priceDesc' }, { label: 'החדשים ביותר', value: 'newest' }]}
+                            onChange={(e) => setSortOption(e.value)}
+                            aria-label="מיון"
+                        />
                         <button
-                            key={category}
                             type="button"
-                            className={selectedCategory === category ? 'category-chip active' : 'category-chip'}
-                            onClick={() => setSelectedCategory(category)}
+                            className={showFilters ? 'cat-filter-toggle open' : 'cat-filter-toggle'}
+                            onClick={() => setShowFilters((open) => !open)}
+                            aria-expanded={showFilters}
                         >
-                            {category === 'All' ? 'הכול' : category}
+                            <i className="pi pi-sliders-h" aria-hidden="true"></i>
+                            סינון
+                            {activeFilterCount > 0 && <span className="cat-filter-count">{activeFilterCount}</span>}
                         </button>
-                    ))}
+                    </div>
                 </div>
 
+                {showFilters && (
+                    <div className="cat-filters">
+                        <div className="cat-filter-field cat-filter-price">
+                            <label>מחיר: ₪{activePriceMin} – ₪{activePriceMax}</label>
+                            <Slider value={[activePriceMin, activePriceMax]} onChange={(e) => setPriceRange(e.value)} range min={0} max={maxProductPrice} step={1} />
+                        </div>
+                        <div className="cat-filter-field">
+                            <label htmlFor="rating-filter">דירוג</label>
+                            <Dropdown id="rating-filter" value={minimumRating} options={[{ label: 'כל הדירוגים', value: 0 }, { label: '4 ומעלה', value: 4 }, { label: '4.5 ומעלה', value: 4.5 }]} onChange={(e) => setMinimumRating(e.value)} />
+                        </div>
+                        <div className="cat-filter-field">
+                            <label htmlFor="stock-filter">זמינות</label>
+                            <Dropdown id="stock-filter" value={stockFilter} options={[{ label: 'כל המוצרים', value: 'all' }, { label: 'במלאי', value: 'INSTOCK' }, { label: 'כמות מוגבלת', value: 'LOWSTOCK' }]} onChange={(e) => setStockFilter(e.value)} />
+                        </div>
+                        <button type="button" className="cat-reset" onClick={resetFilters}>ניקוי הסינון</button>
+                    </div>
+                )}
 
-                <DataView value={paginatedProducts} listTemplate={listTemplate} layout={layout} header={header()} />
+                <p className="cat-results" aria-live="polite">{filteredProducts.length} מוצרים</p>
+
+                {filteredProducts.length === 0 ? (
+                    <div className="cat-empty">
+                        <i className="pi pi-search" aria-hidden="true"></i>
+                        <h2>לא נמצאו מוצרים</h2>
+                        <p>אפשר לשנות את החיפוש או לנקות את הסינון.</p>
+                        <button type="button" className="cat-reset" onClick={resetFilters}>ניקוי הסינון</button>
+                    </div>
+                ) : (
+                    <div className="cat-grid">
+                        {paginatedProducts.map(productCard)}
+                    </div>
+                )}
+
                 {pageCount > 1 && (
-                    <nav className="products-pagination" aria-label="ניווט בין עמודי מוצרים">
-                        <Button label="הקודם" icon="pi pi-chevron-right" className="p-button-outlined" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={currentPage === 1} />
-                        <span aria-live="polite">עמוד {currentPage} מתוך {pageCount}</span>
-                        <Button label="הבא" icon="pi pi-chevron-left" iconPos="right" className="p-button-outlined" onClick={() => setCurrentPage((page) => Math.min(pageCount, page + 1))} disabled={currentPage === pageCount} />
+                    <nav className="cat-pagination" aria-label="ניווט בין עמודי מוצרים">
+                        <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={currentPage === 1}>
+                            <i className="pi pi-chevron-right" aria-hidden="true"></i> הקודם
+                        </button>
+                        <span>עמוד {currentPage} מתוך {pageCount}</span>
+                        <button type="button" onClick={() => setCurrentPage((page) => Math.min(pageCount, page + 1))} disabled={currentPage === pageCount}>
+                            הבא <i className="pi pi-chevron-left" aria-hidden="true"></i>
+                        </button>
                     </nav>
                 )}
-            </div>
+            </main>
         </div>
     )
 }
