@@ -28,7 +28,7 @@
   <path d="M2 2 12.5 29.5 13.6 31 3.2 3.6z" fill="url(#side)"/>
   <path d="M12.5 29.5 13.6 31A27 27 0 0 0 30.8 13.8L29.5 12.5A27 27 0 0 1 12.5 29.5z" fill="#174f20"/>
   <!-- rind -->
-  <path d="M2 2 29.5 12.5A27 27 0 0 1 12.5 29.5z" fill="url(#rind)" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M2 2 29.5 12.5A27 27 0 0 1 12.5 29.5z" fill="url(#rind)" stroke="#0f3d18" stroke-width=".6" stroke-linejoin="round"/>
   <!-- rind stripes -->
   <path d="M27.8 16.8 25 15.3M24.6 22.4l-2.4-2.1M19.4 26.8l-1.7-2.6" stroke="#174f20" stroke-width="1" stroke-linecap="round" opacity=".7"/>
   <!-- white inner rind -->
