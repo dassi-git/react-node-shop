@@ -13,16 +13,32 @@
     background: var(--hp-ink);
 }
 
+.home-hero-slides {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+}
+
 .home-hero-bg {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 35% 60%;
-    z-index: -2;
-    animation: home-hero-zoom 14s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+    object-position: var(--hero-pos, 35% 60%);
 }
+
+/* Slides cross-fade; the one on show eases out of a gentle zoom. */
+.home-hero .home-hero-slides .home-hero-bg {
+    opacity: 0;
+    transition: opacity 1.8s ease;
+}
+.home-hero .home-hero-slides .home-hero-bg.is-active {
+    opacity: 1;
+    z-index: 1;
+    animation: home-hero-zoom 9s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+}
+html.motion-on .home-hero .home-hero-slides .home-hero-bg:not(.is-loaded) { opacity: 0; }
 @keyframes home-hero-zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
 
 .home-hero::before {
@@ -413,8 +429,8 @@
 }
 
 @media (max-width: 640px) {
+    .home-hero-bg { object-position: var(--hero-pos-m, var(--hero-pos, 30% 70%)); }
     .home-hero { min-height: min(88svh, 740px); }
-    .home-hero-bg { object-position: 30% 70%; }
     .home-hero::before {
         background: linear-gradient(0deg, rgba(30, 20, 17, 0.92) 0%, rgba(30, 20, 17, 0.72) 48%, rgba(30, 20, 17, 0.1) 80%);
     }
@@ -459,5 +475,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .home-hero-bg { animation: none; }
+    .home-hero .home-hero-slides .home-hero-bg.is-active { animation: none; }
 }

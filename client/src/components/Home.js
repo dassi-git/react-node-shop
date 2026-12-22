@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useGetAllProductQuery } from '../features/product/productSlice';
 import './Home.css';
@@ -6,7 +6,34 @@ import useWheelScrollX from '../hooks/useWheelScrollX';
 import { galleryItems, imageUrl } from './gallery/galleryData';
 import { GalleryTile, useLightbox } from './gallery/Gallery';
 
-const heroImage = '/C&A.JPG';
+// The opening photo is shown at once; the others load after it and cross-fade in turn.
+// hero-* are crops of gallery photos framed so the watermark stays clear of the heading.
+const heroSlides = [
+    { src: '/C&A.JPG', position: '35% 60%', mobile: '30% 70%' },
+    { src: '/hero-events.jpg', position: '50% 40%', mobile: '42% 50%' },
+    { src: '/hero-tray.jpg', position: '30% 50%', mobile: '28% 50%' },
+];
+const HERO_INTERVAL = 7000;
+
+const useHeroSlides = (count) => {
+    const [active, setActive] = useState(0);
+    const [loadRest, setLoadRest] = useState(false);
+    // Kept here (not only by the motion helper) so re-renders don't drop the class.
+    const [loaded, setLoaded] = useState(() => new Set());
+    const markLoaded = (index) => setLoaded((current) => (current.has(index) ? current : new Set(current).add(index)));
+
+    useEffect(() => {
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (reduce || count < 2) return undefined;
+        const start = setTimeout(() => setLoadRest(true), 1200);
+        const timer = setInterval(() => {
+            if (!document.hidden) setActive((current) => (current + 1) % count);
+        }, HERO_INTERVAL);
+        return () => { clearTimeout(start); clearInterval(timer); };
+    }, [count]);
+
+    return { active, loadRest, loaded, markLoaded };
+};
 
 // Each chapter shows a large photo with a smaller one over its corner, and alternates sides.
 const chapters = [
@@ -49,6 +76,7 @@ const Home = () => {
     const categoriesRef = useWheelScrollX();
     const { data: products = [], isLoading } = useGetAllProductQuery();
     const { openAt, lightbox } = useLightbox(teaser);
+    const hero = useHeroSlides(heroSlides.length);
 
     const categories = useMemo(() => {
         const map = new Map();
@@ -70,7 +98,18 @@ const Home = () => {
     return (
         <div className="home">
             <section className="home-hero">
-                <img className="home-hero-bg" src={imageUrl(heroImage)} alt="" aria-hidden="true" />
+                <div className="home-hero-slides" aria-hidden="true">
+                    {heroSlides.map((slide, index) => (index === 0 || hero.loadRest) && (
+                        <img
+                            key={slide.src}
+                            className={`home-hero-bg${index === hero.active ? ' is-active' : ''}${hero.loaded.has(index) ? ' is-loaded' : ''}`}
+                            onLoad={() => hero.markLoaded(index)}
+                            src={imageUrl(slide.src)}
+                            style={{ '--hero-pos': slide.position, '--hero-pos-m': slide.mobile }}
+                            alt=""
+                        />
+                    ))}
+                </div>
                 <div className="home-hero-inner">
                     <div className="home-hero-copy">
                         <span className="home-hero-kicker">מגשי פירות ועיצובים לאירועים</span>
