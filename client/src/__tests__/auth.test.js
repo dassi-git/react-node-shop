@@ -24,6 +24,14 @@ describe('Sign-in', () => {
         await waitFor(() => expect(currentPath()).toBe('/allProduct'), { timeout: 2500 })
     })
 
+    it('returns to the page that asked for sign-in', async () => {
+        renderApp('/my-orders', { routes: { 'POST /user/login': () => ({ user: demoUser }), 'GET /user/profile': () => demoUser } })
+        await waitFor(() => expect(currentPath()).toBe('/login'))
+        signIn()
+        await waitFor(() => expect(currentPath()).toBe('/my-orders'), { timeout: 2500 })
+        expect(await screen.findByRole('heading', { level: 1, name: 'ההזמנות שלי' })).toBeInTheDocument()
+    })
+
     it('says in Hebrew that the user name or password is wrong', async () => {
         renderApp('/login', { routes: { 'POST /user/login': () => reply(401, { message: 'Unauthorized' }) } })
         signIn('demo', 'wrong-password')

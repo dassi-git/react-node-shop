@@ -167,11 +167,36 @@ describe('Fruit choice and seasons', () => {
         expect(api.lastCall('PUT /basket/:id').body.selectedOptions.fruits).toEqual(['watermelon', 'melon', 'mango'])
     })
 
-    it('shows the server explanation when the number of fruits is wrong', async () => {
-        await openProduct('p3', { as: 'user', routes: { 'PUT /basket/:id': () => reply(400, { message: 'יש לבחור בדיוק 3 פירות' }) } })
+    it('stops at the required number of fruits and explains why', async () => {
+        await openProduct('p3')
+        fireEvent.click(fruit('אבטיח'))
+        fireEvent.click(fruit('מלון'))
+        fireEvent.click(fruit('ענבים'))
+        fireEvent.click(fruit('מנגו'))
+        expect(await screen.findByText('ניתן לבחור עד 3 פירות')).toBeInTheDocument()
+        expect(fruit('מנגו')).not.toBeChecked()
+        expect(screen.getByText('בחרו בדיוק 3 פירות (נבחרו 3)')).toBeInTheDocument()
+        // Un-ticking one frees a place again.
+        fireEvent.click(fruit('ענבים'))
+        fireEvent.click(fruit('מנגו'))
+        expect(fruit('מנגו')).toBeChecked()
+    })
+
+    it('will not add to the basket with too few fruits, and sends nothing', async () => {
+        const { api } = await openProduct('p3', { as: 'user', routes: { 'PUT /basket/:id': () => ({}) } })
         fireEvent.click(fruit('אבטיח'))
         fireEvent.click(addButton())
         expect(await screen.findByText('יש לבחור בדיוק 3 פירות')).toBeInTheDocument()
+        expect(api.callsTo('PUT /basket/:id')).toHaveLength(0)
+    })
+
+    it('still shows the server explanation if the server refuses the fruits', async () => {
+        await openProduct('p3', { as: 'user', routes: { 'PUT /basket/:id': () => reply(400, { message: 'אחד הפירות אינו זמין בתאריך שנבחר' }) } })
+        fireEvent.click(fruit('אבטיח'))
+        fireEvent.click(fruit('מלון'))
+        fireEvent.click(fruit('ענבים'))
+        fireEvent.click(addButton())
+        expect(await screen.findByText('אחד הפירות אינו זמין בתאריך שנבחר')).toBeInTheDocument()
     })
 })
 

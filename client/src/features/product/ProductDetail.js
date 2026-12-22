@@ -105,6 +105,11 @@ const ProductDetail = () => {
       toast.current?.show({ severity: 'warn', summary: 'בחירה חסרה', detail: `יש לבחור ${missing.name}`, life: 3000 });
       return;
     }
+    const fruitCount = (selectedOptions.fruits || []).length;
+    if (fruitConfiguration?.selectionMode === 'customer' && fruitCount !== fruitConfiguration.selectionCount) {
+      toast.current?.show({ severity: 'warn', summary: 'בחירת פירות', detail: `יש לבחור בדיוק ${fruitConfiguration.selectionCount} פירות`, life: 3000 });
+      return;
+    }
     if (!isUserLoggedIn) {
       navigate('/login');
       return;
@@ -205,7 +210,13 @@ const ProductDetail = () => {
                 {fruitConfiguration.selectionMode === 'customer' ? <div className="product-choice-grid">{configuredFruits.map((fruit) => {
                   const selected = selectedOptions.fruits || [];
                   const checked = selected.includes(fruit.fruitKey);
-                  return <label className="product-customization-choice" key={fruit.fruitKey}><Checkbox checked={checked} onChange={() => setSelectedOptions((current) => ({ ...current, fruits: checked ? selected.filter((item) => item !== fruit.fruitKey) : [...selected, fruit.fruitKey] }))} /><span>{fruit.displayName}{fruit.season?.status === 'premium' ? ' (עונתי)' : ''}</span></label>;
+                  return <label className="product-customization-choice" key={fruit.fruitKey}><Checkbox checked={checked} onChange={() => {
+                    if (!checked && selected.length >= fruitConfiguration.selectionCount) {
+                      toast.current?.show({ severity: 'warn', summary: 'הגעת למגבלה', detail: `ניתן לבחור עד ${fruitConfiguration.selectionCount} פירות`, life: 2500 });
+                      return;
+                    }
+                    setSelectedOptions((current) => ({ ...current, fruits: checked ? selected.filter((item) => item !== fruit.fruitKey) : [...selected, fruit.fruitKey] }));
+                  }} /><span>{fruit.displayName}{fruit.season?.status === 'premium' ? ' (עונתי)' : ''}</span></label>;
                 })}</div> : <p>{fruitConfiguration.fruits.map((fruit) => fruit.displayName).join(', ')}</p>}
               </div>
             )}

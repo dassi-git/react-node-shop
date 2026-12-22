@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { useLoginMutation } from "./userSlice";
-import {useNavigate, Link} from "react-router-dom"
+import {useNavigate, useLocation, Link} from "react-router-dom"
 import { InputText } from "primereact/inputtext";
 import { FloatLabel } from "primereact/floatlabel";
 import { Button } from 'primereact/button';
@@ -18,6 +18,10 @@ const Login = () => {
     const [login, { isError, isSuccess, error, data: loginData, isLoading }] = useLoginMutation()
     const [updateProduct] = useUpdeteProductMutation()
     const navigate=useNavigate();
+    const location=useLocation();
+    // A protected page that sent the visitor here (see RequireAuth) is where they return after signing in
+    const from=location.state?.from;
+    const returnTo=from?.pathname && from.pathname !== "/login" ? `${from.pathname}${from.search || ""}` : "/allProduct";
 
     const [formDate, setFromDate] = useState({
        
@@ -71,7 +75,7 @@ const Login = () => {
                         setTimeout(() => navigate("/allProduct"), 2500);
                     });
             } else {
-                setTimeout(() => navigate("/allProduct"), 1000);
+                setTimeout(() => navigate(returnTo, { replace: true }), 1000);
             }
         }
     }, [isSuccess])
