@@ -146,3 +146,18 @@ describe('Next steps', () => {
         await waitFor(() => expect(currentPath()).toBe('/allProduct'))
     })
 })
+
+describe('Order steps', () => {
+    it('marks the basket as step one of four', async () => {
+        await openBasket()
+        const steps = screen.getByRole('list', { name: 'שלבי ההזמנה' })
+        expect(within(steps).getAllByRole('listitem')).toHaveLength(4)
+        expect(within(steps).getByText('סל הקניות').closest('li')).toHaveAttribute('aria-current', 'step')
+    })
+
+    it('is not shown while the basket is empty', async () => {
+        renderApp('/basket', { as: 'user', routes: { 'GET /basket': () => [] } })
+        await screen.findByText('הסל שלך ריק')
+        expect(screen.queryByRole('list', { name: 'שלבי ההזמנה' })).toBeNull()
+    })
+})

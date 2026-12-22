@@ -8,6 +8,7 @@ import { Toast } from 'primereact/toast'
 import { useCreateOrderMutation } from './orderSlice'
 import './QuoteRequestPage.css'
 import { useDeletebasketMutation, useGetBasketQuery } from '../basket/basketSlise'
+import OrderSteps from '../../components/cpmponents/OrderSteps'
 
 const QuoteRequestPage = () => {
     const navigate = useNavigate()
@@ -16,6 +17,9 @@ const QuoteRequestPage = () => {
     const { data: basket = [], isLoading: isBasketLoading, isError: isBasketError, refetch: refetchBasket } = useGetBasketQuery()
     const [deleteBasket] = useDeletebasketMutation()
     const toast = React.useRef(null)
+    // The move to /my-orders after sending; cancelled if the page closes first.
+    const redirectTimer = React.useRef(null)
+    React.useEffect(() => () => clearTimeout(redirectTimer.current), [])
 
     const [form, setForm] = useState({
         productName: 'עיצוב פירות מותאם אישית',
@@ -104,7 +108,7 @@ const QuoteRequestPage = () => {
                 detail: 'בקשת ההצעת מחיר נשלחה בהצלחה למנהל',
                 life: 3000
             })
-            setTimeout(() => navigate('/my-orders'), 1200)
+            redirectTimer.current = setTimeout(() => navigate('/my-orders'), 1200)
         } catch (error) {
             toast.current?.show({
                 severity: 'error',
@@ -123,6 +127,7 @@ const QuoteRequestPage = () => {
     return (
         <div className="hp-page quote-page">
             <Toast ref={toast} />
+            {location.state?.fromBasket && <OrderSteps current={1} />}
             <header className="hp-page-head">
                 <div>
                     <span className="hp-eyebrow">בקשת הצעת מחיר</span>

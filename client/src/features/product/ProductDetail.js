@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useRef } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Checkbox } from 'primereact/checkbox';
@@ -13,6 +13,7 @@ import { useUpdeteProductMutation } from '../basket/basketSlise';
 import { Toast } from 'primereact/toast';
 import { useGetCurrentSeasonsQuery } from '../season/seasonSlice';
 import { Calendar } from 'primereact/calendar';
+import { useLightbox } from '../../components/gallery/Gallery';
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -55,6 +56,36 @@ const ProductDetail = () => {
   );
 
   const seasonByFruitKey = useMemo(() => new Map(seasonalFruits.map((season) => [season.fruitKey, season])), [seasonalFruits]);
+
+  // Full-screen photos: the same viewer as the gallery page.
+  const lightboxItems = useMemo(() => {
+    if (!product) return [];
+    return (product.images?.length ? product.images : [product.image]).filter(Boolean).slice(0, 7)
+      .map((src, index, all) => ({ src, title: all.length > 1 ? `${product.name} · ${index + 1}` : product.name }));
+  }, [product]);
+  const { openAt, lightbox } = useLightbox(lightboxItems);
+
+  // Desktop: the photo zooms toward the pointer.
+  const onZoomMove = (event) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty('--zx', `${((event.clientX - box.left) / box.width) * 100}%`);
+    event.currentTarget.style.setProperty('--zy', `${((event.clientY - box.top) / box.height) * 100}%`);
+  };
+
+  // Phone and tablet: a buy bar pinned to the bottom while the main button is off screen.
+  const actionsRef = useRef(null);
+  const [showStickyBuy, setShowStickyBuy] = useState(false);
+  useEffect(() => {
+    const target = actionsRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(([entry]) => setShowStickyBuy(!entry.isIntersecting));
+    io.observe(target);
+    return () => io.disconnect();
+  }, [product]);
+  useEffect(() => {
+    document.body.classList.toggle('has-sticky-buy', showStickyBuy);
+    return () => document.body.classList.remove('has-sticky-buy');
+  }, [showStickyBuy]);
 
   if (isProductLoading && !product) {
     return <div className="product-detail-page product-detail-state"><i className="pi pi-spin pi-spinner" aria-hidden="true" /><p>טוען מוצר...</p></div>;
@@ -136,7 +167,10 @@ const ProductDetail = () => {
       <div className="product-detail-card">
         <div className="product-detail-grid">
           <div className="product-gallery-panel">
-            <img className="product-detail-image" src={productImages[selectedImage] ? `${imageBaseUrl}${productImages[selectedImage].startsWith('/') ? '' : '/'}${productImages[selectedImage]}` : imageUrl} alt={`${product.name} ${selectedImage + 1}`} />
+            <button type="button" className="product-zoom" onClick={() => productImages.length && openAt(selectedImage)} onMouseMove={onZoomMove} aria-label="הגדלת התמונה למסך מלא">
+              <img className="product-detail-image" src={productImages[selectedImage] ? `${imageBaseUrl}${productImages[selectedImage].startsWith('/') ? '' : '/'}${productImages[selectedImage]}` : imageUrl} alt={`${product.name} ${selectedImage + 1}`} />
+              {productImages.length > 0 && <span className="product-zoom-hint" aria-hidden="true"><i className="pi pi-search-plus" /> הגדלה</span>}
+            </button>
             <div className="product-gallery-thumbs">
               {productImages.map((image, index) => (
                 <button type="button" className={`thumb ${selectedImage === index ? 'active' : ''}`} key={image} onClick={() => setSelectedImage(index)} aria-label={`תמונה ${index + 1}`}>
@@ -232,7 +266,7 @@ const ProductDetail = () => {
               <span><i className="pi pi-file-edit" aria-hidden="true" /> הצעת מחיר לפני התשלום</span>
             </div>
 
-            <div className="product-detail-actions">
+            <div className="product-detail-actions" ref={actionsRef}>
               <Button label={isAdding ? 'מוסיף...' : isUserLoggedIn ? 'הוספה לסל' : 'התחברות להזמנה'} icon={isUserLoggedIn ? 'pi pi-shopping-bag' : 'pi pi-sign-in'} loading={isAdding} onClick={handleAddToBasket} />
               <Button label="חזרה למוצרים" className="p-button-outlined" onClick={() => navigate('/allProduct')} />
             </div>
@@ -284,6 +318,18 @@ const ProductDetail = () => {
           )}
         </div>
       </div>
+
+      {lightbox}
+
+      {showStickyBuy && (
+        <div className="product-sticky-buy" role="region" aria-label="הוספה מהירה לסל">
+          <div className="product-sticky-info">
+            <strong>{product.name}</strong>
+            <span>₪{livePrice.toLocaleString('he-IL', { maximumFractionDigits: 2 })}</span>
+          </div>
+          <Button label={isUserLoggedIn ? 'הוספה לסל' : 'התחברות להזמנה'} icon={isUserLoggedIn ? 'pi pi-shopping-bag' : 'pi pi-sign-in'} loading={isAdding} onClick={handleAddToBasket} />
+        </div>
+      )}
     </div>
   );
 };

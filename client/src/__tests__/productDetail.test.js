@@ -229,3 +229,14 @@ describe('Ordering as a guest', () => {
         await waitFor(() => expect(currentPath()).toBe('/allProduct'))
     })
 })
+
+describe('Product photo viewer', () => {
+    it('opens the main photo full screen and closes with Escape', async () => {
+        await openProduct('p1')
+        fireEvent.click(screen.getByRole('button', { name: 'הגדלת התמונה למסך מלא' }))
+        const dialog = screen.getByRole('dialog')
+        expect(within(dialog).getByText(/^1 \/ \d+$/)).toBeInTheDocument()
+        fireEvent.keyDown(document, { key: 'Escape' })
+        expect(screen.queryByRole('dialog')).toBeNull()
+    })
+})

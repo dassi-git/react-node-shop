@@ -8,6 +8,7 @@ import { useDeleteProductMutation } from "../basket/basketSlise";
 import {useDeletebasketMutation}from"../basket/basketSlise"
 import { useNavigate } from 'react-router-dom';
 import './Basket.css';
+import OrderSteps from '../../components/cpmponents/OrderSteps';
 export default function GetBasket() {
     let emptyProduct = {
         id: null,
@@ -256,6 +257,7 @@ export default function GetBasket() {
             <Toast ref={toast} />
             
             {/* Hero Section */}
+            {products.length > 0 && <OrderSteps current={0} />}
             <div className="basket-hero">
                 <span className="hp-eyebrow">ההזמנה שלך</span>
                 <h1 className="basket-hero-title">סל הקניות</h1>
