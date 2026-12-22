@@ -1,0 +1,72 @@
+name: Daily database backup
+
+on:
+  schedule:
+    # 01:00 UTC: 03:00 in Israel in winter, 04:00 in summer
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Back up the database
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci --omit=dev
+        env:
+          MONGOMS_DISABLE_POSTINSTALL: 1
+
+      - name: Check that the secrets are set
+        env:
+          DATABASE_URI: ${{ secrets.BACKUP_DATABASE_URI }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          missing=0
+          [ -n "$DATABASE_URI" ] || { echo "::error::Secret BACKUP_DATABASE_URI is not set"; missing=1; }
+          [ -n "$BACKUP_PASSPHRASE" ] || { echo "::error::Secret BACKUP_PASSPHRASE is not set"; missing=1; }
+          [ "${#BACKUP_PASSPHRASE}" -ge 16 ] || [ -z "$BACKUP_PASSPHRASE" ] || { echo "::error::BACKUP_PASSPHRASE must be at least 16 characters"; missing=1; }
+          exit $missing
+
+      - name: Export every collection
+        env:
+          DATABASE_URI: ${{ secrets.BACKUP_DATABASE_URI }}
+        run: node scripts/backupDb.js "$RUNNER_TEMP/backup"
+
+      # The repository is public, so anyone signed in to GitHub could download the
+      # artifact: only the encrypted file is uploaded.
+      - name: Encrypt
+        id: encrypt
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          name="shop-backup-$(date -u +%Y-%m-%d)"
+          mkdir -p "$RUNNER_TEMP/out"
+          tar -czf "$RUNNER_TEMP/$name.tar.gz" -C "$RUNNER_TEMP" backup
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
+            -in "$RUNNER_TEMP/$name.tar.gz" -out "$RUNNER_TEMP/out/$name.tar.gz.enc" \
+            -pass env:BACKUP_PASSPHRASE
+          rm -rf "${RUNNER_TEMP:?}/backup" "${RUNNER_TEMP:?}/${name:?}.tar.gz"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.encrypt.outputs.name }}
+          path: ${{ runner.temp }}/out/*.enc
+          retention-days: 30
+          if-no-files-found: error

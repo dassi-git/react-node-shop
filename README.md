@@ -64,7 +64,7 @@ cd server
 npm test
 ```
 
-They cover authorization, orders and stock, quotes, payments (including the webhook), failure cases, upload validation and a full end-to-end flow. Results and the cases behind each fix are documented in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md).
+They cover authorization, orders and stock, quotes, payments (including the webhook), failure cases, upload validation, the new-order email, the sitemap, backup and restore, and a full end-to-end flow. Results and the cases behind each fix are documented in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md).
 
 ## Getting started
 
@@ -98,6 +98,27 @@ npm start                   # http://localhost:3000
 To get an admin account, register a user with the username `admin`, then run `node scripts/promoteUser.js` from the `server` folder.
 
 To fill an empty database with demo products, seasonal fruits, a demo customer (`demo`) and an admin (`admin`), run `node scripts/seedDemo.js` from the `server` folder. Passwords are taken from `DEMO_USER_PASSWORD` and `DEMO_ADMIN_PASSWORD`, or generated and printed once.
+
+## Backups
+
+A GitHub Actions workflow ([`.github/workflows/backup.yml`](.github/workflows/backup.yml)) backs up the database every night and keeps each backup for 30 days as a workflow artifact. The repository is public, so the backup is encrypted (AES-256, `openssl`) before upload; only the encrypted file leaves the runner.
+
+**Setup** (repository Settings → Secrets and variables → Actions):
+
+- `BACKUP_DATABASE_URI` – a connection string with the database name, ideally for a MongoDB user with the read-only `read` role.
+- `BACKUP_PASSPHRASE` – at least 16 characters. Keep a copy outside GitHub: without it the backups cannot be opened.
+
+Run it once by hand from the Actions tab (**Daily database backup → Run workflow**) to check the setup.
+
+**Restore:** download the artifact, then from the `server` folder:
+
+```bash
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in shop-backup-YYYY-MM-DD.tar.gz.enc | tar -xz
+node scripts/restoreDb.js backup             # shows what is in the backup, changes nothing
+node scripts/restoreDb.js backup --confirm   # replaces those collections in DATABASE_URI
+```
+
+`openssl` asks for the passphrase. To check a backup without touching the live data, point `DATABASE_URI` at an empty database first.
 
 ## Tech stack
 
