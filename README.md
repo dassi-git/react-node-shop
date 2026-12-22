@@ -95,6 +95,8 @@ npm start                   # http://localhost:3000
 
 To get an admin account, register a user with the username `admin`, then run `node scripts/promoteUser.js` from the `server` folder.
 
+To fill an empty database with demo products, seasonal fruits, a demo customer (`demo`) and an admin (`admin`), run `node scripts/seedDemo.js` from the `server` folder. Passwords are taken from `DEMO_USER_PASSWORD` and `DEMO_ADMIN_PASSWORD`, or generated and printed once.
+
 ## Tech stack
 
 **Client:** React 18, Redux Toolkit, RTK Query, React Router, PrimeReact
