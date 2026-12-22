@@ -93,3 +93,11 @@
 @media print {
   .edge-scroll-hint { display: none; }
 }
+
+/* While dragging the page: a grabbing hand everywhere and no text selection */
+html.is-drag-scrolling,
+html.is-drag-scrolling * {
+  cursor: grabbing !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
