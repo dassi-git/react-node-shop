@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --prefix client && MONGOMS_DISABLE_POSTINSTALL=1 npm ci --prefix server --omit=dev",
+  "buildCommand": "cd client && CI=false REACT_APP_API_URL= REACT_APP_API_BASE_URL=/api/ npm run build && cp -r ../server/public/. build/",
+  "outputDirectory": "client/build",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/health", "destination": "/api/index" },
+    { "source": "/ready", "destination": "/api/index" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

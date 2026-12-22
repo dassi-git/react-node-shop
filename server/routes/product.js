@@ -7,10 +7,14 @@ const productController = require("../controllers/productController")
 const multer = require('multer')
 const path = require('path')
 
+// The online demo runs on a serverless host with a read-only file system,
+// so uploaded images could not be saved there. Uploads are turned off in the demo.
+const isServerlessDemo = Boolean(process.env.VERCEL)
+
 // ensure uploads directory exists
 const fs = require('fs')
 const uploadsDir = path.join(__dirname, '..', 'public', 'uploads')
-if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true })
+if (!isServerlessDemo && !fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true })
 
 const imageExtensions = {
 	'image/jpeg': '.jpg',
@@ -28,9 +32,14 @@ const storage = multer.diskStorage({
 	}
 })
 const upload = multer({
-	storage,
+	storage: isServerlessDemo ? multer.memoryStorage() : storage,
 	limits: { fileSize: 5 * 1024 * 1024, files: 8 },
 	fileFilter: (req, file, cb) => {
+		if (isServerlessDemo) {
+			const error = new Error('Image upload is disabled in the online demo.')
+			error.statusCode = 400
+			return cb(error)
+		}
 		if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)) {
 			return cb(new Error('Only JPEG, PNG and WebP images are supported.'))
 		}

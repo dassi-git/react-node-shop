@@ -1,5 +1,4 @@
 const mongoose = require('mongoose')
-const { MongoMemoryReplSet } = require('mongodb-memory-server')
 
 const ensureModelIndexes = async () => {
   ;[
@@ -81,6 +80,8 @@ const connectDB = async () => {
 
     console.warn('Local MongoDB not available, starting in-memory MongoDB...')
     try {
+      // Loaded only here: mongodb-memory-server is a dev dependency and is not installed in production.
+      const { MongoMemoryReplSet } = require('mongodb-memory-server')
       const mongoServer = await MongoMemoryReplSet.create({ replSet: { count: 1 } })
       const uri = mongoServer.getUri()
       await mongoose.connect(uri, {

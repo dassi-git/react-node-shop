@@ -70,7 +70,7 @@ const ProductDetail = () => {
   }
 
   const productImages = (product.images?.length ? product.images : [product.image]).filter(Boolean).slice(0, 7);
-  const imageBaseUrl = process.env.REACT_APP_API_URL || 'http://localhost:8888';
+  const imageBaseUrl = process.env.REACT_APP_API_URL ?? 'http://localhost:8888';
   const imageUrl = productImages[0] ? `${imageBaseUrl}${productImages[0].startsWith('/') ? '' : '/'}${productImages[0]}` : '/logo.png';
   const finalBundlePrice = selectedBundleData
     ? Number(product.price || 0) * (1 - Number(selectedBundleData.discountPercent || 0) / 100)
@@ -252,7 +252,7 @@ const ProductDetail = () => {
             <div className="similar-products-row">
               {similarProducts.map((item) => (
                 <button type="button" key={item._id} className="similar-product-card" onClick={() => navigate(`/product/${item._id}`)}>
-                  <img loading="lazy" src={item.image ? `${process.env.REACT_APP_API_URL || 'http://localhost:8888'}${item.image.startsWith('/') ? '' : '/'}${item.image}` : '/logo.png'} alt={item.name} />
+                  <img loading="lazy" src={item.image ? `${process.env.REACT_APP_API_URL ?? 'http://localhost:8888'}${item.image.startsWith('/') ? '' : '/'}${item.image}` : '/logo.png'} alt={item.name} />
                   <div className="similar-product-name"><strong>{item.name}</strong></div>
                   <div className="similar-product-price">₪{item.price}</div>
                 </button>

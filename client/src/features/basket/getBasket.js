@@ -104,7 +104,7 @@ export default function GetBasket() {
                     {/* Product Image */}
                     <div className="basket-item-image">
                         <img 
-                            src={product.image ? `${process.env.REACT_APP_API_URL || 'http://localhost:8888'}${product.image.startsWith('/') ? '' : '/'}${product.image}` : '/logo.png'}
+                            src={product.image ? `${process.env.REACT_APP_API_URL ?? 'http://localhost:8888'}${product.image.startsWith('/') ? '' : '/'}${product.image}` : '/logo.png'}
                             alt={product.name}
                         />
                     </div>

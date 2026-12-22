@@ -37,17 +37,23 @@ const consoleFormat = winston.format.combine(
 const transports = [
     new winston.transports.Console({
         format: consoleFormat
-    }),
-    new winston.transports.File({
-        filename: path.join(__dirname, '../logs/error.log'),
-        level: 'error',
-        format: logFormat
-    }),
-    new winston.transports.File({
-        filename: path.join(__dirname, '../logs/combined.log'),
-        format: logFormat
     })
 ];
+
+// Serverless hosts (Vercel) have a read-only file system, so logs go to the console only.
+if (!process.env.VERCEL) {
+    transports.push(
+        new winston.transports.File({
+            filename: path.join(__dirname, '../logs/error.log'),
+            level: 'error',
+            format: logFormat
+        }),
+        new winston.transports.File({
+            filename: path.join(__dirname, '../logs/combined.log'),
+            format: logFormat
+        })
+    );
+}
 
 const logger = winston.createLogger({
     level: process.env.NODE_ENV === 'development' ? 'debug' : 'info',
