@@ -33,32 +33,18 @@ const Home = () => {
                             size="large"
                             onClick={() => navigate('/allProduct')}
                         />
-                        <button className="secondary-outline" onClick={() => navigate('/allProduct')}>
-                            צפו במבצעים
+                        <button className="secondary-outline" onClick={() => navigate('/quote-request')}>
+                            בקשת הצעת מחיר
                         </button>
                     </div>
 
-                    <div className="stats-row">
-                        <div className="stat-item">
-                            <strong>15K+</strong>
-                            <span>לקוחות מרוצים</span>
-                        </div>
-                        <div className="stat-item">
-                            <strong>4.9/5</strong>
-                            <span>דירוג ממוצע</span>
-                        </div>
-                        <div className="stat-item">
-                            <strong>24/7</strong>
-                            <span>שירות לקוחות</span>
-                        </div>
-                    </div>
                 </div>
 
                 <div className="hero-visual" aria-label="product showcase">
                     <div className="visual-card feature-card-main">
                         <span className="card-tag">הקולקציה החמה</span>
                         <h3>מארזי חברות ומזון</h3>
-                        <p>עיצוב יוקרתי, אספקה מהירה, שירות אישי</p>
+                        <p>עיצוב אישי, פירות טריים, הצעת מחיר מותאמת</p>
                     </div>
                     <div className="visual-card mini-card one">🎉</div>
                     <div className="visual-card mini-card two">🍊</div>

@@ -28,14 +28,6 @@ const Nav = () => {
 
     return (
         <>
-            <div className="nav-top-strip">
-                <div className="nav-top-strip-inner">
-                    <span>💬 שירות לקוחות 24/7</span>
-                    <span>🚚 משלוח חינם על הזמנות מעל 200$</span>
-                    <span>🔒 תשלום מאובטח</span>
-                </div>
-            </div>
-
             <nav className="nav-sticky">
                 <div className="nav-container">
                     <Link to="/" className="nav-logo">

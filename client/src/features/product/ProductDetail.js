@@ -79,6 +79,7 @@ const ProductDetail = () => {
   const fruitConfiguration = product.fruitConfiguration?.enabled ? product.fruitConfiguration : null;
   const seasonalFruitMap = seasonByFruitKey;
   const configuredFruits = (fruitConfiguration?.fruits || []).filter((fruit) => fruit.active !== false).map((fruit) => ({ ...fruit, season: seasonalFruitMap.get(fruit.fruitKey) })).filter((fruit) => fruit.season?.status !== 'unavailable');
+  const formatExtra = (amount) => (Number(amount) > 0 ? `+₪${Number(amount).toLocaleString('he-IL')}` : '');
   const getSeasonalValue = (option, value) => {
     const optionName = String(option.name || '').toLowerCase();
     if (!optionName.includes('פרי') && !optionName.includes('fruit')) return { ...value, seasonalStatus: 'available', seasonalPriceAdjustment: 0 };
@@ -135,8 +136,7 @@ const ProductDetail = () => {
           <div className="product-detail-body">
             <div className="product-detail-meta">
               <Tag value={product.category || 'General'} />
-              <Tag value={product.inventoryStatus || 'INSTOCK'} severity="success" />
-              <Tag value="משלוח מהיר" severity="info" />
+              <Tag value={({ INSTOCK: 'במלאי', LOWSTOCK: 'מלאי נמוך', OUTOFSTOCK: 'אזל מהמלאי' })[product.inventoryStatus || 'INSTOCK'] || product.inventoryStatus} severity={product.inventoryStatus === 'LOWSTOCK' ? 'warning' : product.inventoryStatus === 'OUTOFSTOCK' ? 'danger' : 'success'} />
             </div>
             {product.inventoryStatus === 'LOWSTOCK' && <p className="product-low-stock-warning" role="status">מלאי נמוך - מומלץ להזמין בהקדם</p>}
 
@@ -147,10 +147,10 @@ const ProductDetail = () => {
             </div>
 
             <div className="product-price-block">
-              <div className="product-detail-price">₪{livePrice.toFixed(2)}</div>
+              <div className="product-detail-price">₪{livePrice.toLocaleString('he-IL', { maximumFractionDigits: 2 })}</div>
               {selectedBundleData && (
                 <div className="bundle-price-tag">
-                  חבילה: ₪{finalBundlePrice?.toFixed(2)}
+                  חבילה: ₪{finalBundlePrice?.toLocaleString('he-IL', { maximumFractionDigits: 2 })}
                 </div>
               )}
             </div>
@@ -178,9 +178,9 @@ const ProductDetail = () => {
                         return { ...current, [option.name]: checked ? currentValues.filter((item) => item !== value.value) : [...currentValues, value.value] };
                       });
                       return option.selectionType === 'multiple' ? (
-                        <label className="product-customization-choice" key={value.value} htmlFor={inputId}><Checkbox inputId={inputId} checked={checked} onChange={updateSelection} /> <span>{value.label}{seasonal.seasonalStatus === 'premium' && ` (פרי עונתי${seasonal.seasonalMessage ? `: ${seasonal.seasonalMessage}` : ''})`}</span><span>+₪{(Number(value.priceAdjustment || 0) + seasonal.seasonalPriceAdjustment).toFixed(2)}{!checked && option.additionalSelectionPrice && (selectedOptions[option.name] || []).length > 0 ? ` + ${option.additionalSelectionPrice} ₪ נוסף` : ''}</span></label>
+                        <label className="product-customization-choice" key={value.value} htmlFor={inputId}><Checkbox inputId={inputId} checked={checked} onChange={updateSelection} /> <span>{value.label}{seasonal.seasonalStatus === 'premium' && ` (פרי עונתי${seasonal.seasonalMessage ? `: ${seasonal.seasonalMessage}` : ''})`}</span><span className="choice-price">{formatExtra(Number(value.priceAdjustment || 0) + seasonal.seasonalPriceAdjustment)}{!checked && option.additionalSelectionPrice && (selectedOptions[option.name] || []).length > 0 ? ` + ${option.additionalSelectionPrice} ₪ נוסף` : ''}</span></label>
                       ) : (
-                        <label className="product-customization-choice" key={value.value} htmlFor={inputId}><RadioButton inputId={inputId} name={option.name} value={value.value} checked={checked} onChange={updateSelection} /> <span>{value.label}{seasonal.seasonalStatus === 'premium' && ` (פרי עונתי${seasonal.seasonalMessage ? `: ${seasonal.seasonalMessage}` : ''})`}</span><span>+₪{(Number(value.priceAdjustment || 0) + seasonal.seasonalPriceAdjustment).toFixed(2)}</span></label>
+                        <label className="product-customization-choice" key={value.value} htmlFor={inputId}><RadioButton inputId={inputId} name={option.name} value={value.value} checked={checked} onChange={updateSelection} /> <span>{value.label}{seasonal.seasonalStatus === 'premium' && ` (פרי עונתי${seasonal.seasonalMessage ? `: ${seasonal.seasonalMessage}` : ''})`}</span><span className="choice-price">{formatExtra(Number(value.priceAdjustment || 0) + seasonal.seasonalPriceAdjustment)}</span></label>
                       );
                     })}
                   </div>
@@ -191,12 +191,12 @@ const ProductDetail = () => {
             {fruitConfiguration && (
               <div className="product-customization-options">
                 <h3>פירות המגש</h3>
-                <strong>{fruitConfiguration.selectionMode === 'customer' ? `בחר בדיוק ${fruitConfiguration.selectionCount} פירות` : 'פירות קבועים מראש'}</strong>
-                {fruitConfiguration.selectionMode === 'customer' ? configuredFruits.map((fruit) => {
+                <strong>{fruitConfiguration.selectionMode === 'customer' ? `בחרו בדיוק ${fruitConfiguration.selectionCount} פירות (נבחרו ${(selectedOptions.fruits || []).length})` : 'פירות קבועים מראש'}</strong>
+                {fruitConfiguration.selectionMode === 'customer' ? <div className="product-choice-grid">{configuredFruits.map((fruit) => {
                   const selected = selectedOptions.fruits || [];
                   const checked = selected.includes(fruit.fruitKey);
-                  return <label className="product-customization-choice" key={fruit.fruitKey}><Checkbox checked={checked} onChange={() => setSelectedOptions((current) => ({ ...current, fruits: checked ? selected.filter((item) => item !== fruit.fruitKey) : [...selected, fruit.fruitKey] }))} /><span>{fruit.displayName}{fruit.season.status === 'premium' ? ' (עונתי)' : ''}</span><span>+₪{(fruit.season.status === 'premium' ? fruit.season.priceAdjustment || 0 : 0).toFixed(2)}</span></label>;
-                }) : <p>{fruitConfiguration.fruits.map((fruit) => fruit.displayName).join(', ')}</p>}
+                  return <label className="product-customization-choice" key={fruit.fruitKey}><Checkbox checked={checked} onChange={() => setSelectedOptions((current) => ({ ...current, fruits: checked ? selected.filter((item) => item !== fruit.fruitKey) : [...selected, fruit.fruitKey] }))} /><span>{fruit.displayName}{fruit.season?.status === 'premium' ? ' (עונתי)' : ''}</span></label>;
+                })}</div> : <p>{fruitConfiguration.fruits.map((fruit) => fruit.displayName).join(', ')}</p>}
               </div>
             )}
 
@@ -206,9 +206,9 @@ const ProductDetail = () => {
             </div>
 
             <div className="product-feature-list">
-              <span>✅ איכות גבוהה</span>
-              <span>✅ בטחתי לשימוש יומיומי</span>
-              <span>✅ החלפה וקבלת משלוח</span>
+              <span>🍓 פירות טריים</span>
+              <span>🎨 עיצוב לפי בחירה</span>
+              <span>📝 הצעת מחיר לפני התשלום</span>
             </div>
 
             <div className="product-detail-actions">

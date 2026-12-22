@@ -766,3 +766,84 @@
     }
 }
 
+
+/* Catalog grid: PrimeFlex 4 has no col-* classes, so the columns are set here. */
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.25rem;
+    padding: 1rem 0;
+}
+
+.products-grid-item {
+    min-width: 0;
+}
+
+.products-grid .product-card {
+    min-height: 0;
+    padding: 1.1rem !important;
+}
+
+.products-grid .product-card-image-wrap {
+    min-height: 0;
+    padding: 0;
+    background: none;
+}
+
+.products-grid .product-card-image {
+    max-width: none;
+    height: auto;
+    aspect-ratio: 1 / 1;
+}
+
+.products-grid .product-card-name {
+    min-height: 0;
+}
+
+.products-grid .product-card-badges {
+    min-height: 1.6rem;
+    margin: 0.4rem 0 0.6rem;
+}
+
+.products-grid .product-badge {
+    font-size: 0.75rem;
+}
+
+.product-card-topline .p-tag {
+    font-size: 0.75rem;
+    padding: 0.2rem 0.55rem;
+}
+
+.products-grid .product-card-footer {
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 0.75rem;
+}
+
+.products-grid .product-card-actions {
+    flex-wrap: nowrap;
+}
+
+.products-grid .card-view-btn,
+.products-grid .card-buy-btn {
+    padding: 0.55rem 0.85rem !important;
+    font-size: 0.85rem !important;
+    white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .products-grid .product-card-image-wrap,
+    .products-grid .product-card-image {
+        min-height: 0;
+        height: auto;
+    }
+
+    .products-grid .product-card-actions {
+        flex-direction: row;
+        width: 100%;
+    }
+}

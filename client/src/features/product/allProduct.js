@@ -4,7 +4,6 @@
 import { useGetAllProductQuery } from "./productSlice"
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import './allProduct.css';
-import { getRelatedProducts, getBundleProducts } from './bundleHelpers';
 import { Button } from 'primereact/button';
 import { DataView, DataViewLayoutOptions } from 'primereact/dataview';
 import { Rating } from 'primereact/rating';
@@ -131,14 +130,8 @@ const AllProduct = () => {
         setSortOption('rating');
     };
 
-    const topSellingProducts = useMemo(() => filteredProducts.slice(0, 4), [filteredProducts]);
-    const newestProducts = useMemo(() => {
-        return [...filteredProducts].sort((a, b) => {
-            const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-            const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-            return bTime - aTime;
-        }).slice(0, 4);
-    }, [filteredProducts]);
+    // Products with fruit selection or options are configured on the product page before adding to the basket.
+    const needsConfiguration = (product) => Boolean(product.customizationOptions?.length || product.fruitConfiguration?.enabled);
 
     const addproduct = async (id) => {
         if (!isUserLoggedIn) {
@@ -181,6 +174,8 @@ const AllProduct = () => {
     }
 
 
+    const statusLabels = { INSTOCK: 'במלאי', LOWSTOCK: 'מלאי נמוך', OUTOFSTOCK: 'אזל מהמלאי' };
+
     const getSeverity = (product) => {
         switch (product.inventoryStatus) {
             case 'INSTOCK':
@@ -199,7 +194,6 @@ const AllProduct = () => {
 
 
     const listItem = (product, index) => {
-        const originalPrice = Number(product.price || 0) * 1.18;
 
         return (
             <React.Fragment key={product._id || product.id || `list-${index}`}>
@@ -217,12 +211,11 @@ const AllProduct = () => {
                                         <i className="pi pi-tag"></i>
                                         <span className="font-semibold">{product.category || 'General'}</span>
                                     </span>
-                                    <Tag value={product.inventoryStatus} severity={getSeverity(product)}></Tag>
+                                    <Tag value={statusLabels[product.inventoryStatus] || product.inventoryStatus} severity={getSeverity(product)}></Tag>
                                 </div>
                             </div>
                             <div className="flex sm:flex-column align-items-center sm:align-items-end gap-3 sm:gap-2">
                                 <div className="product-price-stack">
-                                    <span className="old-price">₪{originalPrice.toFixed(2)}</span>
                                     <span className="text-2xl font-semibold">₪{product.price}</span>
                                 </div>
                                 <div className="flex gap-2">
@@ -244,12 +237,12 @@ const AllProduct = () => {
                                     )}
                                     {isUserLoggedIn ? (
                                         <Button 
-                                            icon={product.customizationOptions?.length ? "pi pi-sliders-h" : addingProductId === product._id ? "pi pi-spin pi-spinner" : "pi pi-shopping-cart"}
+                                            icon={needsConfiguration(product) ? "pi pi-sliders-h" : addingProductId === product._id ? "pi pi-spin pi-spinner" : "pi pi-shopping-cart"}
                                             className="p-button-rounded" 
                                             disabled={product.inventoryStatus === 'OUTOFSTOCK' || addingProductId === product._id} 
-                                            onClick={() => product.customizationOptions?.length ? navigate(`/product/${product._id}`) : addproduct(product._id)}
+                                            onClick={() => needsConfiguration(product) ? navigate(`/product/${product._id}`) : addproduct(product._id)}
                                             loading={addingProductId === product._id}
-                                            tooltip={product.customizationOptions?.length ? 'בחר התאמות' : 'הוסף לסל'}
+                                            tooltip={needsConfiguration(product) ? 'בחר התאמות' : 'הוסף לסל'}
                                         />
                                     ) : (
                                         <Button 
@@ -270,25 +263,20 @@ const AllProduct = () => {
 
 
     const gridItem = (product) => {
-        const similarProducts = getRelatedProducts(normalizedProducts, product._id, 3);
-        const originalPrice = Number(product.price || 0) * 1.18;
-        const isTopSeller = Number(product.rating || 0) >= 4.7;
-        const isNew = product.createdAt && Date.now() - new Date(product.createdAt).getTime() < 1000 * 60 * 60 * 24 * 90;
 
         return (
-            <div className="col-12 sm:col-6 lg:col-4 xl:col-3 p-2" key={product._id}>
+            <div className="products-grid-item" key={product._id}>
                 <div className="product-card p-4 border-1 surface-border surface-card border-round-xl">
                     <div className="product-card-topline">
                         <div className="product-card-meta">
                             <i className="pi pi-tag"></i>
                             <span>{product.category || 'General'}</span>
                         </div>
-                        <Tag value={product.inventoryStatus} severity={getSeverity(product)}></Tag>
+                        <Tag value={statusLabels[product.inventoryStatus] || product.inventoryStatus} severity={getSeverity(product)}></Tag>
                     </div>
 
                     <div className="product-card-badges">
-                        {isTopSeller && <span className="product-badge hot">הכי נמכר</span>}
-                        {isNew && <span className="product-badge new">הכי חדש</span>}
+                        {product.isFeatured && <span className="product-badge hot">מומלץ</span>}
                     </div>
 
                     <div className="product-card-image-wrap">
@@ -304,27 +292,9 @@ const AllProduct = () => {
                         </div>
                     </div>
 
-                    {similarProducts.length > 0 && (
-                        <div className="similar-products-mini">
-                            <span className="similar-products-title">מוצרים דומים</span>
-                            <div className="similar-products-list">
-                                {similarProducts.map((similar) => (
-                                    <button
-                                        key={similar._id}
-                                        type="button"
-                                        className="similar-product-pill"
-                                        onClick={() => navigate(`/product/${similar._id}`)}
-                                    >
-                                        {similar.name}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    )}
 
                     <div className="product-card-footer">
                         <div className="product-price-stack">
-                            <span className="old-price">₪{originalPrice.toFixed(2)}</span>
                             <span className="product-card-price">₪{product.price}</span>
                         </div>
 
@@ -337,11 +307,11 @@ const AllProduct = () => {
                             />
                             {isUserLoggedIn ? (
                                 <Button
-                                    label={product.customizationOptions?.length ? 'בחר התאמות' : addingProductId === product._id ? '...' : 'לקופה'}
-                                    icon={product.customizationOptions?.length ? 'pi pi-sliders-h' : addingProductId === product._id ? 'pi pi-spin pi-spinner' : 'pi pi-shopping-cart'}
+                                    label={needsConfiguration(product) ? 'בחר התאמות' : addingProductId === product._id ? '...' : 'לקופה'}
+                                    icon={needsConfiguration(product) ? 'pi pi-sliders-h' : addingProductId === product._id ? 'pi pi-spin pi-spinner' : 'pi pi-shopping-cart'}
                                     className="card-buy-btn"
                                     disabled={product.inventoryStatus === 'OUTOFSTOCK' || addingProductId === product._id}
-                                    onClick={() => product.customizationOptions?.length ? navigate(`/product/${product._id}`) : addproduct(product._id)}
+                                    onClick={() => needsConfiguration(product) ? navigate(`/product/${product._id}`) : addproduct(product._id)}
                                     loading={addingProductId === product._id}
                                 />
                             ) : (
@@ -379,10 +349,9 @@ const AllProduct = () => {
     };
 
     const listTemplate = (products, layout) => {
-        return <div className="grid grid-nogutter">{products.map((product, index) => itemTemplate(product, layout, index))}</div>;
+        return <div className={layout === 'grid' ? 'products-grid' : 'products-list'}>{products.map((product, index) => itemTemplate(product, layout, index))}</div>;
     };
 
-    const bundleOffer = getBundleProducts(filteredProducts.length ? filteredProducts : normalizedProducts, 3)[0];
 
     const header = () => {
         return (
@@ -577,39 +546,18 @@ const AllProduct = () => {
             <div className="products-hero">
                 <div className="products-hero-inner">
                     <div className="hero-copy">
-                        <span className="hero-label">קניות חכמות • משלוחים מהירים</span>
+                        <span className="hero-label">מגשי פירות • עיצובים לאירועים</span>
                         <h1 className="products-hero-title">המוצרים שלנו</h1>
-                        <p className="products-hero-subtitle">מבחר ענק של מוצרים איכותיים במחירים הכי משתלמים</p>
+                        <p className="products-hero-subtitle">מגשים אישיים, מגשי אירוח ועיצובי פירות. במוצרים בהתאמה אישית מקבלים הצעת מחיר לפני התשלום.</p>
                     </div>
                     <div className="hero-badges">
-                        <span>💳 תשלום מאובטח</span>
-                        <span>🚚 משלוח מהיר</span>
-                        <span>⭐ דירוגים מצוינים</span>
+                        <span>🍓 פירות טריים</span>
+                        <span>🎨 עיצוב לפי בחירה</span>
+                        <span>📝 הצעת מחיר אישית</span>
                     </div>
                 </div>
             </div>
             <div className="products-container">
-                {bundleOffer && (
-                    <div className="bundle-offer-card">
-                        <div className="bundle-offer-header">
-                            <span className="bundle-badge">שילוב חבילה</span>
-                            <h2>{bundleOffer.name}</h2>
-                        </div>
-                        <div className="bundle-offer-items">
-                            {bundleOffer.items.map((item) => (
-                                <div key={item._id} className="bundle-item">
-                                    <span>{item.name}</span>
-                                    <strong>₪{item.price}</strong>
-                                </div>
-                            ))}
-                        </div>
-                        <div className="bundle-offer-price">
-                            <span>מחיר רגיל: ₪{bundleOffer.totalPrice}</span>
-                            <span className="bundle-sale">הנחה: ₪{bundleOffer.discount}</span>
-                            <strong>סופית: ₪{bundleOffer.finalPrice}</strong>
-                        </div>
-                    </div>
-                )}
 
                 <div className="category-filter-bar">
                     {categoryOptions.map((category) => (
@@ -619,36 +567,11 @@ const AllProduct = () => {
                             className={selectedCategory === category ? 'category-chip active' : 'category-chip'}
                             onClick={() => setSelectedCategory(category)}
                         >
-                            {category}
+                            {category === 'All' ? 'הכול' : category}
                         </button>
                     ))}
                 </div>
 
-                <div className="product-spotlight-strip">
-                    <div className="spotlight-card">
-                        <span className="spotlight-label">הכי נמכר</span>
-                        <div className="spotlight-items">
-                            {topSellingProducts.map((item) => (
-                                <button key={item._id} className="spotlight-item" onClick={() => navigate(`/product/${item._id}`)}>
-                                    <span>{item.name}</span>
-                                    <strong>₪{item.price}</strong>
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div className="spotlight-card alternate">
-                        <span className="spotlight-label">הכי חדש</span>
-                        <div className="spotlight-items">
-                            {newestProducts.map((item) => (
-                                <button key={item._id} className="spotlight-item" onClick={() => navigate(`/product/${item._id}`)}>
-                                    <span>{item.name}</span>
-                                    <strong>₪{item.price}</strong>
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                </div>
 
                 <DataView value={paginatedProducts} listTemplate={listTemplate} layout={layout} header={header()} />
                 {pageCount > 1 && (
