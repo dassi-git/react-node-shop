@@ -23,6 +23,7 @@ import AdminProducts from './features/product/adminProducts';
 import AdminUserList from './features/user/AdminUserList';
 import UserProfile from './features/user/UserProfile';
 import NotFound from './components/cpmponents/NotFound';
+import Accessibility from './components/cpmponents/Accessibility';
 import RequireAuth from './components/cpmponents/RequireAuth';
 import RequireAdmin from './components/cpmponents/RequireAdmin';
 import QuoteRequestPage from './features/order/QuoteRequestPage';
@@ -66,6 +67,7 @@ function App() {
             <Route path="/reset-password/:token" element={<ResetPassword />} />
             <Route path="/allProduct" element={<AllProduct />} />
             <Route path="/gallery" element={<Gallery />} />
+            <Route path="/accessibility" element={<Accessibility />} />
             <Route path="/product/:id" element={<ProductDetail />} />
             <Route path="/quote-request" element={
               <RequireAuth>

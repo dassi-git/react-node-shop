@@ -14,6 +14,7 @@ const Footer = () => (
                 <Link to="/allProduct">כל המוצרים</Link>
                 <Link to="/quote-request">בקשת הצעת מחיר</Link>
                 <Link to="/my-orders">ההזמנות שלי</Link>
+                <Link to="/accessibility">הצהרת נגישות</Link>
             </nav>
             <div className="footer-col">
                 <h3>יצירת קשר</h3>

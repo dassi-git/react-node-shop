@@ -200,7 +200,7 @@ const [updateProduct]=useUppdateProductMutation()
     const actionBodyTemplate = (rowData) => {
         return (
             <div className="flex gap-2">
-                <Button 
+                <Button aria-label="ערוך מוצר" 
                     icon="pi pi-pencil" 
                     rounded 
                     outlined 
@@ -209,7 +209,7 @@ const [updateProduct]=useUppdateProductMutation()
                     tooltip="ערוך מוצר"
                     tooltipOptions={{ position: 'top' }}
                 />
-                <Button 
+                <Button aria-label="מחק מוצר" 
                     icon="pi pi-trash" 
                     rounded 
                     outlined 

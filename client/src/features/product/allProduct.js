@@ -290,11 +290,11 @@ const AllProduct = () => {
             <div className="cat-page">
                 <Toast ref={toast} />
                 {hero}
-                <main className="cat-main">
+                <div className="cat-main">
                     <div className="cat-grid" aria-busy="true">
                         {Array.from({ length: 8 }).map((_, i) => skeletonCard(`skeleton-${i}`))}
                     </div>
-                </main>
+                </div>
             </div>
         );
     }
@@ -304,14 +304,14 @@ const AllProduct = () => {
             <div className="cat-page">
                 <Toast ref={toast} />
                 {hero}
-                <main className="cat-main">
+                <div className="cat-main">
                     <div className="cat-empty">
                         <i className={isError ? 'pi pi-exclamation-circle' : 'pi pi-inbox'} aria-hidden="true"></i>
                         <h2>{isError ? 'לא הצלחנו לטעון את המוצרים' : 'אין מוצרים זמינים כרגע'}</h2>
                         <p>{isError ? 'כדאי לנסות שוב בעוד רגע.' : 'מוצרים חדשים יעלו בקרוב.'}</p>
                         {isError && <Button label="נסו שוב" icon="pi pi-refresh" onClick={refetch} />}
                     </div>
-                </main>
+                </div>
             </div>
         );
     }
@@ -321,7 +321,7 @@ const AllProduct = () => {
             <Toast ref={toast} />
             {hero}
 
-            <main className="cat-main">
+            <div className="cat-main">
                 <div className="cat-toolbar">
                     <div className="cat-chips" ref={chipsRef} role="tablist" aria-label="קטגוריות">
                         {categoryOptions.map((category) => (
@@ -414,7 +414,7 @@ const AllProduct = () => {
                         </button>
                     </nav>
                 )}
-            </main>
+            </div>
         </div>
     )
 }

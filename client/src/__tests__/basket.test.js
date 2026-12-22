@@ -62,8 +62,8 @@ describe('Basket contents', () => {
 })
 
 describe('Changing quantities', () => {
-    const plus = (line) => line.querySelector('.pi-plus').closest('button')
-    const minus = (line) => line.querySelector('.pi-minus').closest('button')
+    const plus = (line) => within(line).getByRole('button', { name: 'הגדלת כמות' })
+    const minus = (line) => within(line).getByRole('button', { name: 'הפחתת כמות' })
 
     it('adds one more of the same product with the same options', async () => {
         const { api } = await openBasket(undefined, { 'PUT /basket/:id': () => ({ message: 'ok' }) })

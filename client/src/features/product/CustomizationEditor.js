@@ -67,7 +67,7 @@ const CustomizationEditor = ({ value, onChange }) => {
                         <InputText aria-label={`שם קבוצת אפשרויות ${optionIndex + 1}`} value={option.name} placeholder="למשל: גודל מגש" onChange={(e) => updateOption(optionIndex, { name: e.target.value })} />
                         <Dropdown aria-label={`סוג בחירה לקבוצה ${optionIndex + 1}`} value={option.selectionType} options={[{ label: 'בחירה אחת', value: 'single' }, { label: 'בחירה מרובה', value: 'multiple' }]} onChange={(e) => updateOption(optionIndex, { selectionType: e.value, maxSelections: e.value === 'single' ? null : option.maxSelections, additionalSelectionPrice: e.value === 'single' ? 0 : option.additionalSelectionPrice })} />
                         <label htmlFor={`option-required-${optionIndex}`}><input id={`option-required-${optionIndex}`} type="checkbox" checked={Boolean(option.required)} onChange={(e) => updateOption(optionIndex, { required: e.target.checked })} /> חובה</label>
-                        <Button type="button" icon="pi pi-trash" severity="danger" text tooltip="מחק קבוצה" onClick={() => onChange(options.filter((_, index) => index !== optionIndex))} />
+                        <Button aria-label="מחק קבוצה" type="button" icon="pi pi-trash" severity="danger" text tooltip="מחק קבוצה" onClick={() => onChange(options.filter((_, index) => index !== optionIndex))} />
                     </div>
                     {option.selectionType === 'multiple' && (
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
@@ -87,7 +87,7 @@ const CustomizationEditor = ({ value, onChange }) => {
                                 <InputText aria-label={`מזהה לערך ${valueIndex + 1} בקבוצה ${optionIndex + 1}`} value={item.value} placeholder={isFruitOption(option) ? 'fruitKey למשל mango' : 'מזהה באנגלית'} onChange={(e) => updateValue(optionIndex, valueIndex, { value: e.target.value.toLowerCase().replace(/\s+/g, '-') })} />
                             )}
                             <InputNumber aria-label={`תוספת מחיר לערך ${valueIndex + 1} בקבוצה ${optionIndex + 1}`} value={item.priceAdjustment || 0} mode="currency" currency="ILS" locale="he-IL" min={0} onValueChange={(e) => updateValue(optionIndex, valueIndex, { priceAdjustment: e.value || 0 })} />
-                            <Button type="button" icon="pi pi-times" severity="danger" text disabled={option.values.length === 1} onClick={() => updateOption(optionIndex, { values: option.values.filter((_, index) => index !== valueIndex) })} />
+                            <Button aria-label="מחיקת ערך" type="button" icon="pi pi-times" severity="danger" text disabled={option.values.length === 1} onClick={() => updateOption(optionIndex, { values: option.values.filter((_, index) => index !== valueIndex) })} />
                         </div>
                     ))}
                     <Button type="button" label="הוסף ערך" icon="pi pi-plus" outlined onClick={() => updateOption(optionIndex, { values: [...option.values, emptyValue()] })} />

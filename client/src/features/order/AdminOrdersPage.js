@@ -96,7 +96,7 @@ const AdminOrdersPage = () => {
     const customerBody = (order) => <div><strong>{order.userId?.name || 'לקוח ללא שם'}</strong><small>{order.userId?.email || order.userId?.phone || ''}</small></div>
     const statusBody = (order) => <Tag value={statusLabels[order.status] || order.status} severity={statusSeverity[order.status] || 'secondary'} />
     const totalBody = (order) => currency(order.finalPrice || order.totalPrice)
-    const actionBody = (order) => <Button icon="pi pi-eye" rounded outlined tooltip="פתיחת פרטי הזמנה" tooltipOptions={{ position: 'top' }} onClick={() => openOrder(order)} />
+    const actionBody = (order) => <Button aria-label="פתיחת פרטי הזמנה" icon="pi pi-eye" rounded outlined tooltip="פתיחת פרטי הזמנה" tooltipOptions={{ position: 'top' }} onClick={() => openOrder(order)} />
 
     if (isLoading) return <div className="admin-orders-state"><i className="pi pi-spin pi-spinner" /><p>טוען הזמנות...</p></div>
     if (isError) return <div className="admin-orders-state"><i className="pi pi-exclamation-circle" /><h2>לא הצלחנו לטעון את ההזמנות</h2><Button label="נסה שוב" icon="pi pi-refresh" onClick={refetch} /></div>

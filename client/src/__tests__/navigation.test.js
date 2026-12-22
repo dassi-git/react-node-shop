@@ -187,3 +187,33 @@ describe('Unknown addresses', () => {
         await waitFor(() => expect(currentPath()).toBe('/'))
     })
 })
+
+describe('Accessibility', () => {
+    it('links to the accessibility statement from the footer', async () => {
+        renderApp('/')
+        const footer = screen.getByRole('contentinfo')
+        fireEvent.click(within(footer).getByRole('link', { name: 'הצהרת נגישות' }))
+        expect(await screen.findByRole('heading', { level: 1, name: 'הצהרת נגישות' })).toBeInTheDocument()
+        expect(currentPath()).toBe('/accessibility')
+    })
+
+    it('states the standard, its limits, a contact and the update date', async () => {
+        renderApp('/accessibility')
+        expect(screen.getByText(/5568/)).toBeInTheDocument()
+        expect(screen.getByRole('heading', { name: 'מה עוד לא נגיש במלואו' })).toBeInTheDocument()
+        const contact = screen.getByRole('heading', { name: 'פנייה בנושא נגישות' }).closest('section')
+        expect(within(contact).getByRole('link', { name: '052-7194680' })).toHaveAttribute('href', 'tel:0527194680')
+        expect(within(contact).getByRole('link', { name: '100happily@gmail.com' })).toHaveAttribute('href', 'mailto:100happily@gmail.com')
+        expect(screen.getByText(/עודכנה לאחרונה בתאריך \d{2}\.\d{2}\.\d{4}/)).toBeInTheDocument()
+    })
+
+    it('starts every page with a skip link to the main content', async () => {
+        renderApp('/allProduct')
+        const skip = screen.getAllByRole('link')[0]
+        expect(skip).toHaveTextContent('דילוג לתוכן הראשי')
+        expect(skip).toHaveAttribute('href', '#main-content')
+        const main = screen.getByRole('main')
+        expect(main).toHaveAttribute('id', 'main-content')
+        expect(main).toHaveAttribute('tabindex', '-1')
+    })
+})

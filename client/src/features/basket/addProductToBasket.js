@@ -38,7 +38,7 @@ const AddProductToBasket = ({ productId, productName, selectedOptions = {}, disa
     return (
         <>
             <Toast ref={toast} />
-            <Button 
+            <Button aria-label="הוסף לסל" 
                 icon={isLoading ? "pi pi-spin pi-spinner" : "pi pi-shopping-cart"}
                 className="p-button-rounded" 
                 disabled={disabled || isLoading}

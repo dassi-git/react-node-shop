@@ -71,7 +71,20 @@ describe('Quote request form', () => {
         type(/רחוב ומספר/, 'יפו 1')
         fireEvent.click(sendButton())
         expect(await screen.findByText('בקשת ההצעת מחיר נשלחה בהצלחה למנהל')).toBeInTheDocument()
+        await waitFor(() => expect(currentPath()).toBe('/my-orders'), { timeout: 2500 })
         warn.mockRestore()
+    })
+
+    it('does not pull the visitor back to my orders after they leave the page', async () => {
+        await openQuote()
+        type(/עיר/, 'בני ברק')
+        type(/רחוב ומספר/, 'רבי עקיבא 10')
+        fireEvent.click(sendButton())
+        await screen.findByText('בקשת ההצעת מחיר נשלחה בהצלחה למנהל')
+        fireEvent.click(within(screen.getByRole('contentinfo')).getByRole('link', { name: 'כל המוצרים' }))
+        await waitFor(() => expect(currentPath()).toBe('/allProduct'))
+        await new Promise((resolve) => setTimeout(resolve, 1500))
+        expect(currentPath()).toBe('/allProduct')
     })
 
     it('lists the basket lines and their estimated total beside the form', async () => {

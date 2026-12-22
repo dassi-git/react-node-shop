@@ -213,7 +213,7 @@ const UpdateProduct = () => {
                                     {(formData.images || []).slice(1).map((image, index) => (
                                         <div key={index + 1} style={{ display: 'flex', gap: 8 }}>
                                             <InputText value={image} onChange={(e) => updateImageUrl(index + 1, e.target.value)} placeholder={`כתובת URL לתמונה ${index + 2}`} className="w-full" />
-                                            <Button type="button" icon="pi pi-times" text severity="danger" onClick={() => removeImageUrl(index + 1)} tooltip="הסר כתובת" />
+                                            <Button aria-label="הסר כתובת" type="button" icon="pi pi-times" text severity="danger" onClick={() => removeImageUrl(index + 1)} tooltip="הסר כתובת" />
                                         </div>
                                     ))}
                                     {(formData.images || []).length < 7 && <Button type="button" label="הוסף כתובת URL" icon="pi pi-plus" outlined onClick={addImageUrl} />}

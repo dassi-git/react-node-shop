@@ -129,7 +129,7 @@ export default function GetBasket() {
                     <div className="basket-item-quantity">
                         <span className="basket-item-label">כמות</span>
                         <div className="basket-quantity-controls">
-                            <Button 
+                            <Button aria-label="הפחתת כמות" 
                                 icon="pi pi-minus" 
                                 rounded 
                                 outlined 
@@ -138,7 +138,7 @@ export default function GetBasket() {
                                 disabled={product.quantity <= 1}
                             />
                             <span className="basket-quantity-value">{product.quantity}</span>
-                            <Button 
+                            <Button aria-label="הגדלת כמות" 
                                 icon="pi pi-plus" 
                                 rounded 
                                 outlined 
@@ -162,7 +162,7 @@ export default function GetBasket() {
                     
                     {/* Delete Button */}
                     <div className="basket-item-actions">
-                        <Button 
+                        <Button aria-label="הסר מהסל" 
                             icon="pi pi-trash" 
                             rounded 
                             text

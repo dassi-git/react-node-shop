@@ -136,7 +136,7 @@ const AdminUserList = () => {
     const actionBodyTemplate = (rowData) => {
         return (
             <div className="flex gap-2">
-                <Button
+                <Button aria-label="ערוך משתמש"
                     icon="pi pi-pencil"
                     rounded
                     outlined
@@ -145,7 +145,7 @@ const AdminUserList = () => {
                     tooltip="ערוך משתמש"
                     tooltipOptions={{ position: 'top' }}
                 />
-                <Button
+                <Button aria-label="מחק משתמש"
                     icon="pi pi-trash"
                     rounded
                     outlined
