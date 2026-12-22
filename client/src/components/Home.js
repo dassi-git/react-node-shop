@@ -106,9 +106,9 @@ const Home = () => {
                     <h2 className="contact-title">בואו ליצור ביחד משהו מיוחד</h2>
                     <p className="contact-subtitle">נשמח לעזור לכם להפוך את האירוע שלכם למושלם</p>
                     <div className="contact-details">
-                        <a href="tel:0583215865" className="contact-item">
+                        <a href="tel:0527194680" className="contact-item">
                             <i className="pi pi-phone"></i>
-                            <span>058-3215865</span>
+                            <span>052-7194680</span>
                         </a>
                         <a href="mailto:100happily@gmail.com" className="contact-item">
                             <i className="pi pi-envelope"></i>
