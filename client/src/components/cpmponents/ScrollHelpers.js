@@ -15,7 +15,7 @@ export const ScrollToTopOnNavigate = () => {
 }
 
 // Edge scrolling: resting the mouse near the bottom of the window scrolls the page down,
-// and just below the header scrolls it up. Faster the closer to the edge.
+// and near the top (over the header bar or just below it) scrolls it up. Faster the closer to the edge.
 // Mouse (fine pointer) only; paused over the corner buttons, form fields, dialogs and the menus,
 // while a mouse button is held (the browser's own drag-scroll takes over) and outside the window.
 const EDGE_ZONE = 64        // px from the edge where scrolling starts
@@ -23,7 +23,7 @@ const EDGE_DELAY = 250      // ms the mouse must rest in the zone first
 const EDGE_MIN_SPEED = 2    // px per frame at the inner edge of the zone
 const EDGE_MAX_SPEED = 18   // px per frame right at the window edge
 // Fixed controls and form fields the visitor may be aiming at; ordinary in-page links don't pause it
-const PAUSE_OVER = '.site-header, .call-fab, .back-to-top, input, select, textarea, [contenteditable="true"], .p-dropdown, .p-dropdown-panel, .p-multiselect-panel, .p-datepicker, .p-dialog, .p-toast, .p-menu, .p-overlaypanel, .mobile-drawer'
+const PAUSE_OVER = '.site-header a, .site-header button, .nav-menu, .call-fab, .back-to-top, input, select, textarea, [contenteditable="true"], .p-dropdown, .p-dropdown-panel, .p-multiselect-panel, .p-datepicker, .p-dialog, .p-toast, .p-menu, .p-overlaypanel, .mobile-drawer'
 
 export const EdgeScroll = () => {
     const topHint = useRef(null)
@@ -83,7 +83,7 @@ export const EdgeScroll = () => {
             const h = window.innerHeight
             let next = 0
             if (y > h - EDGE_ZONE) { next = 1; strength = Math.min(1, (y - (h - EDGE_ZONE)) / EDGE_ZONE) }
-            else if (y >= hb && y < hb + EDGE_ZONE) { next = -1; strength = Math.min(1, (hb + EDGE_ZONE - y) / EDGE_ZONE) }
+            else if (y < hb + EDGE_ZONE) { next = -1; strength = Math.min(1, Math.max(0, (hb + EDGE_ZONE - y) / (hb + EDGE_ZONE))) }
             if (next !== dir) { dir = next; since = performance.now() }
             if (dir) start()
         }
