@@ -41,8 +41,8 @@ const products = [
         category: 'מגשים אישיים',
         quantity: 200,
         rating: 4.8,
-        image: '/item-2024-10-01-02.jpg',
-        images: ['/item-2024-10-01-02.jpg', '/item-2024-10-01-01.jpg', '/item-2024-10-01-06.jpg'],
+        image: '/מארז.jpg',
+        images: ['/מארז.jpg', '/item-2024-10-01-02.jpg', '/item-2024-10-01-01.jpg'],
         isFeatured: true
     },
     {
@@ -52,8 +52,8 @@ const products = [
         category: 'מגשים אישיים',
         quantity: 150,
         rating: 4.7,
-        image: '/product-12.jpg',
-        images: ['/product-12.jpg', '/item-2024-10-01-05.jpg']
+        image: '/ראש השנה.jpg',
+        images: ['/ראש השנה.jpg', '/product-12.jpg', '/item-2024-10-01-05.jpg']
     },
     {
         name: 'מארז 10 מגשים אישיים',
@@ -72,8 +72,8 @@ const products = [
         category: 'מגשי פירות',
         quantity: 60,
         rating: 4.8,
-        image: '/product-09.jpg',
-        images: ['/product-09.jpg', '/item-2024-08-20-02.jpg'],
+        image: '/מגשים לאירוע.jpg',
+        images: ['/מגשים לאירוע.jpg', '/פירות הדר.jpg', '/product-09.jpg'],
         isFeatured: true,
         fruitConfiguration: {
             enabled: true,
@@ -99,7 +99,7 @@ const products = [
         category: 'מגשי פירות',
         quantity: 30,
         rating: 4.7,
-        image: '/product-07.jpg',
+        image: '/הולדת הבן.jpg',
         customizationOptions: [sizeOption(60, 120)]
     },
     {
@@ -118,8 +118,8 @@ const products = [
         category: 'עיצובים לאירועים',
         quantity: 20,
         rating: 4.9,
-        image: '/product-06.jpg',
-        images: ['/product-06.jpg', '/item-2024-08-19-01.jpg'],
+        image: '/מזל טוב.jpg',
+        images: ['/מזל טוב.jpg', '/תחרה שושנים.jpg', '/ברית2.jpg', '/product-06.jpg'],
         isFeatured: true,
         customizationOptions: [sizeOption(80, 160)]
     },
@@ -130,7 +130,7 @@ const products = [
         category: 'עיצובים לאירועים',
         quantity: 25,
         rating: 4.8,
-        image: '/product-04.jpg'
+        image: '/סיום חידר.jpg'
     },
     {
         name: 'מגש אירוח גדול',
@@ -141,7 +141,8 @@ const products = [
         productExist: 'LOWSTOCK',
         inventoryStatus: 'LOWSTOCK',
         rating: 4.7,
-        image: '/product-57.jpg'
+        image: '/חנוכת הבית.jpg',
+        images: ['/חנוכת הבית.jpg', '/סיום מסכת.jpg', '/product-57.jpg']
     }
 ]
 

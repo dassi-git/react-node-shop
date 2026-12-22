@@ -1,0 +1,46 @@
+.season-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.season-preview-list { list-style: none; margin-top: 1rem; border-top: 1px solid var(--hp-line); }
+.season-preview-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--hp-line);
+    color: var(--hp-ink);
+}
+
+.season-status { display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+
+.season-all { margin-top: 1.25rem; }
+
+.season-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--hp-line);
+}
+.season-row > div:first-child { display: flex; flex-direction: column; gap: 0.1rem; }
+.season-row strong { color: var(--hp-ink); }
+.season-row small { text-align: right; }
+.season-row.is-cancelled { opacity: 0.55; }
+.season-dates { color: var(--hp-ink-2); font-size: 0.93rem; }
+.season-actions { display: flex; gap: 0.25rem; }
+
+@media (max-width: 900px) {
+    .season-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+    .season-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.4rem; }
+    .season-dates, .season-row .season-status { grid-column: 1; }
+    .season-actions { grid-column: 2; grid-row: 1 / span 3; }
+}

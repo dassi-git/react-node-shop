@@ -10,6 +10,8 @@ import { useUpdeteProductMutation } from "../basket/basketSlise";
 import './Auth.css';
 /* eslint-disable react-hooks/exhaustive-deps, no-unused-vars */
 import {useSelector,useDispatch} from "react-redux"
+
+const authImage = encodeURI(`${process.env.REACT_APP_API_URL ?? 'http://localhost:8888'}/מגש חורף.jpg`);
 const Login = () => {
     const toast = useRef(null);
     const dispatch=useDispatch() 
@@ -126,6 +128,12 @@ const submit= (e)=>{
     return (
         <div className="auth-container">
             <Toast ref={toast} />
+            <div className="auth-visual" aria-hidden="true" style={{ backgroundImage: `url("${authImage}")` }}>
+                <div className="auth-visual-copy">
+                    <span className="auth-visual-brand">happily</span>
+                    <p>מגשי פירות ועיצובים לאירועים, בהתאמה אישית לכל הזמנה.</p>
+                </div>
+            </div>
             <div className="auth-card">
                 <div className="auth-header">
                     <i className="pi pi-sign-in auth-icon"></i>

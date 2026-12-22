@@ -4,9 +4,9 @@ import { Button } from 'primereact/button'
 import { InputText } from 'primereact/inputtext'
 import { InputNumber } from 'primereact/inputnumber'
 import { Calendar } from 'primereact/calendar'
-import { Card } from 'primereact/card'
 import { Toast } from 'primereact/toast'
 import { useCreateOrderMutation } from './orderSlice'
+import './QuoteRequestPage.css'
 import { useDeletebasketMutation, useGetBasketQuery } from '../basket/basketSlise'
 
 const QuoteRequestPage = () => {
@@ -115,78 +115,120 @@ const QuoteRequestPage = () => {
         }
     }
 
+    const basketTotal = basket.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1), 0)
+    const describeOptions = (item) => (item.selectedOptions && Object.keys(item.selectedOptions).length > 0
+        ? Object.entries(item.selectedOptions).map(([name, value]) => `${name}: ${Array.isArray(value) ? value.join(', ') : value}`).join(' | ')
+        : '')
+
     return (
-        <div style={{ maxWidth: 900, margin: '32px auto', padding: 16 }}>
+        <div className="hp-page quote-page">
             <Toast ref={toast} />
-            <Card title="בקשת הצעת מחיר">
-                <div style={{ display: 'grid', gap: 20 }}>
-                    {location.state?.fromBasket && isBasketError && (
-                        <div style={{ border: '1px solid #f0c9c0', borderRadius: 10, padding: 16, background: '#fff7f5' }}>
-                            <h3 style={{ margin: '0 0 8px' }}>לא הצלחנו לטעון את פריטי הסל</h3>
-                            <p style={{ margin: '0 0 12px' }}>הבקשה לא תישלח עד שפריטי הסל ייטענו בהצלחה.</p>
-                            <Button label="נסה שוב" icon="pi pi-refresh" onClick={refetchBasket} />
-                        </div>
-                    )}
-
-                    {basket.length > 0 && !isBasketError && (
-                        <div style={{ border: '1px solid #e7d8cc', borderRadius: 10, padding: 16, background: '#fffaf5' }}>
-                            <h3 style={{ margin: '0 0 12px' }}>הפריטים שבחרת להצעת המחיר</h3>
-                            <div style={{ display: 'grid', gap: 10 }}>
-                                {basket.map((item) => (
-                                    <div key={item._basketItemId || `${item._id}-${item.selectedOptions ? JSON.stringify(item.selectedOptions) : ''}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-                                        <span>{item.name} × {item.quantity}{item.selectedOptions && Object.keys(item.selectedOptions).length > 0 ? ` (${Object.entries(item.selectedOptions).map(([name, value]) => `${name}: ${Array.isArray(value) ? value.join(', ') : value}`).join(' | ')})` : ''}</span>
-                                        <strong>{(Number(item.price || 0) * Number(item.quantity || 1)).toLocaleString('he-IL')} ₪</strong>
-                                    </div>
-                                ))}
-                            </div>
-                            <div style={{ borderTop: '1px solid #e7d8cc', marginTop: 12, paddingTop: 12, display: 'flex', justifyContent: 'space-between' }}>
-                                <strong>סכום מוצרים משוער</strong>
-                                <strong>{basket.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1), 0).toLocaleString('he-IL')} ₪</strong>
-                            </div>
-                        </div>
-                    )}
-
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
-                        <div>
-                            <label htmlFor="quote-product-name">שם ההזמנה</label>
-                            <InputText id="quote-product-name" value={form.productName} onChange={(e) => handleChange('productName', e.target.value)} style={{ width: '100%' }} />
-                        </div>
-                        <div>
-                            <label htmlFor="quote-quantity">כמות</label>
-                            <InputNumber inputId="quote-quantity" value={form.quantity} onValueChange={(e) => handleChange('quantity', e.value)} style={{ width: '100%' }} />
-                        </div>
-                        <div>
-                            <label htmlFor="quote-unit-price">מחיר מוצע ראשוני</label>
-                            <InputNumber inputId="quote-unit-price" value={form.unitPrice} onValueChange={(e) => handleChange('unitPrice', e.value)} mode="currency" currency="ILS" locale="he-IL" style={{ width: '100%' }} />
-                        </div>
-                    </div>
-
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
-                        <div>
-                            <label htmlFor="quote-city">עיר</label>
-                            <InputText id="quote-city" value={form.city} onChange={(e) => handleChange('city', e.target.value)} style={{ width: '100%' }} />
-                        </div>
-                        <div>
-                            <label htmlFor="quote-street">רחוב וכתובת</label>
-                            <InputText id="quote-street" value={form.street} onChange={(e) => handleChange('street', e.target.value)} style={{ width: '100%' }} />
-                        </div>
-                        <div>
-                            <label htmlFor="quote-delivery-date">תאריך משלוח</label>
-                            <Calendar inputId="quote-delivery-date" value={form.deliveryDate} onChange={(e) => handleChange('deliveryDate', e.value)} dateFormat="dd/mm/yy" showIcon style={{ width: '100%' }} />
-                        </div>
-                    </div>
-
-                    <div>
-                        <label htmlFor="quote-notes">הערות</label>
-                        <textarea id="quote-notes" value={form.notes} onChange={(e) => handleChange('notes', e.target.value)} rows={5} style={{ width: '100%', resize: 'vertical' }} />
-                    </div>
-
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-                        <Button label="חזרה למוצרים" className="p-button-outlined" onClick={() => navigate('/allProduct')} />
-                        <Button label={isLoading ? 'שולח...' : 'שלח בקשת הצעת מחיר'} onClick={handleSubmit} disabled={isLoading || isBasketLoading || isBasketError || (location.state?.fromBasket && basket.length === 0)} />
-                    </div>
+            <header className="hp-page-head">
+                <div>
+                    <span className="hp-eyebrow">בקשת הצעת מחיר</span>
+                    <h1 className="hp-page-title">ספרו לנו על האירוע</h1>
+                    <p className="hp-page-sub">ממלאים את הפרטים, ואנחנו חוזרים עם הצעת מחיר מותאמת לאישור לפני התשלום.</p>
                 </div>
-            </Card>
+            </header>
+
+            <div className="quote-layout">
+                <section className="hp-card quote-form" aria-label="פרטי הבקשה">
+                    {location.state?.fromBasket && isBasketError && (
+                        <div className="quote-alert" role="alert">
+                            <div>
+                                <h3>לא הצלחנו לטעון את פריטי הסל</h3>
+                                <p>הבקשה לא תישלח עד שפריטי הסל ייטענו בהצלחה.</p>
+                            </div>
+                            <Button label="נסה שוב" icon="pi pi-refresh" className="p-button-outlined p-button-sm" onClick={refetchBasket} />
+                        </div>
+                    )}
+
+                    <fieldset className="quote-fieldset">
+                        <legend>פרטי ההזמנה</legend>
+                        <div className="quote-grid">
+                            <div className="quote-field quote-field--wide">
+                                <label htmlFor="quote-product-name">שם ההזמנה</label>
+                                <InputText id="quote-product-name" value={form.productName} onChange={(e) => handleChange('productName', e.target.value)} />
+                            </div>
+                            <div className="quote-field">
+                                <label htmlFor="quote-quantity">כמות</label>
+                                <InputNumber inputId="quote-quantity" value={form.quantity} onValueChange={(e) => handleChange('quantity', e.value)} min={1} />
+                            </div>
+                            <div className="quote-field">
+                                <label htmlFor="quote-unit-price">תקציב משוער ליחידה</label>
+                                <InputNumber inputId="quote-unit-price" value={form.unitPrice} onValueChange={(e) => handleChange('unitPrice', e.value)} mode="currency" currency="ILS" locale="he-IL" />
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset className="quote-fieldset">
+                        <legend>משלוח</legend>
+                        <div className="quote-grid">
+                            <div className="quote-field">
+                                <label htmlFor="quote-city">עיר <span className="quote-required" aria-hidden="true">*</span></label>
+                                <InputText id="quote-city" value={form.city} onChange={(e) => handleChange('city', e.target.value)} aria-required="true" />
+                            </div>
+                            <div className="quote-field">
+                                <label htmlFor="quote-street">רחוב ומספר <span className="quote-required" aria-hidden="true">*</span></label>
+                                <InputText id="quote-street" value={form.street} onChange={(e) => handleChange('street', e.target.value)} aria-required="true" />
+                            </div>
+                            <div className="quote-field quote-field--wide">
+                                <label htmlFor="quote-delivery-date">תאריך משלוח</label>
+                                <Calendar inputId="quote-delivery-date" value={form.deliveryDate} onChange={(e) => handleChange('deliveryDate', e.value)} dateFormat="dd/mm/yy" showIcon minDate={new Date()} placeholder="בחרו תאריך" />
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset className="quote-fieldset">
+                        <legend>הערות</legend>
+                        <div className="quote-field">
+                            <label htmlFor="quote-notes" className="quote-sr-only">הערות</label>
+                            <textarea id="quote-notes" className="p-inputtext p-component" value={form.notes} onChange={(e) => handleChange('notes', e.target.value)} rows={5} placeholder="סוג האירוע, מספר אורחים, העדפות עיצוב או פירות..." />
+                        </div>
+                    </fieldset>
+
+                    <div className="quote-actions">
+                        <Button label={isLoading ? 'שולח...' : 'שליחת הבקשה'} icon="pi pi-send" onClick={handleSubmit} disabled={isLoading || isBasketLoading || isBasketError || (location.state?.fromBasket && basket.length === 0)} />
+                        <Button label="חזרה למוצרים" className="p-button-text" onClick={() => navigate('/allProduct')} />
+                    </div>
+                </section>
+
+                <aside className="quote-aside">
+                    {basket.length > 0 && !isBasketError ? (
+                        <div className="hp-card quote-side-card">
+                            <h2>הפריטים בבקשה</h2>
+                            <ul>
+                                {basket.map((item) => (
+                                    <li key={item._basketItemId || `${item._id}-${item.selectedOptions ? JSON.stringify(item.selectedOptions) : ''}`}>
+                                        <div>
+                                            <strong>{item.name} <span className="quote-qty">× {item.quantity}</span></strong>
+                                            {describeOptions(item) && <small>{describeOptions(item)}</small>}
+                                        </div>
+                                        <span>{(Number(item.price || 0) * Number(item.quantity || 1)).toLocaleString('he-IL')} ₪</span>
+                                    </li>
+                                ))}
+                            </ul>
+                            <div className="quote-side-card-total">
+                                <span>סכום מוצרים משוער</span>
+                                <strong>{basketTotal.toLocaleString('he-IL')} ₪</strong>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="hp-card quote-side-card">
+                            <h2>מה קורה אחרי השליחה?</h2>
+                            <ol className="quote-steps">
+                                <li>הבקשה מגיעה אלינו עם כל הפרטים.</li>
+                                <li>אנחנו בונים הצעת מחיר לפי הכמות, העיצוב והתאריך.</li>
+                                <li>ההצעה מופיעה ב"ההזמנות שלי" לאישור ולתשלום.</li>
+                            </ol>
+                        </div>
+                    )}
+                    <a href="tel:0527194680" className="quote-contact">
+                        <i className="pi pi-phone" aria-hidden="true" />
+                        <span>מעדיפים לדבר?<strong>052-7194680</strong></span>
+                    </a>
+                </aside>
+            </div>
         </div>
     )
 }

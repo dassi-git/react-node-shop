@@ -18,7 +18,7 @@ const NotFound = () => {
             <div style={{ 
                 fontSize: '8rem', 
                 fontWeight: 'bold', 
-                color: '#dee2e6',
+                color: 'var(--hp-sand-2)',
                 marginBottom: '1rem'
             }}>
                 404
@@ -27,14 +27,14 @@ const NotFound = () => {
             <h1 style={{ 
                 fontSize: '2.5rem', 
                 marginBottom: '1rem',
-                color: '#495057'
+                color: 'var(--hp-ink)'
             }}>
                 הדף לא נמצא
             </h1>
             
             <p style={{ 
                 fontSize: '1.2rem', 
-                color: '#6c757d',
+                color: 'var(--hp-muted)',
                 marginBottom: '2rem',
                 maxWidth: '500px'
             }}>
@@ -60,7 +60,7 @@ const NotFound = () => {
             <div style={{ marginTop: '3rem' }}>
                 <i className="pi pi-exclamation-circle" style={{ 
                     fontSize: '4rem', 
-                    color: '#dee2e6' 
+                    color: 'var(--hp-line-strong)' 
                 }}></i>
             </div>
         </div>

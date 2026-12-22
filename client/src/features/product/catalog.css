@@ -1,14 +1,14 @@
 /* Catalog page (allProduct.js) */
 .cat-page {
-    --cat-bg: #faf8f5;
+    --cat-bg: var(--hp-bg);
     --cat-surface: #ffffff;
-    --cat-ink: #1c1917;
-    --cat-muted: #78716c;
-    --cat-line: #e7e2dc;
-    --cat-accent: #d9480f;
-    --cat-accent-soft: #fff1e8;
+    --cat-ink: var(--hp-ink);
+    --cat-muted: var(--hp-muted);
+    --cat-line: var(--hp-line);
+    --cat-accent: var(--hp-brand);
+    --cat-accent-soft: var(--hp-brand-50);
     --cat-radius: 20px;
-    min-height: calc(100vh - 80px);
+    
     background: var(--cat-bg);
     color: var(--cat-ink);
     font-family: 'Heebo', sans-serif;
@@ -36,11 +36,10 @@
 
 .cat-hero h1 {
     margin: 0 0 0.75rem;
-    font-family: 'Heebo', sans-serif;
+    font-family: var(--hp-font-display);
     font-size: clamp(2rem, 4vw, 3rem);
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.1;
-    letter-spacing: -0.02em;
     color: var(--cat-ink);
 }
 

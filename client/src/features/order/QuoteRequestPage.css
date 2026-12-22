@@ -1,0 +1,125 @@
+.quote-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.quote-form {
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+}
+
+.quote-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.quote-fieldset > :not(legend) { clear: both; }
+.quote-fieldset + .quote-fieldset { padding-top: 1.75rem; border-top: 1px solid var(--hp-line); }
+
+.quote-fieldset legend {
+    float: right;
+    width: 100%;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--hp-ink);
+    margin-bottom: 1rem;
+    padding: 0;
+}
+
+.quote-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.25rem;
+}
+
+.quote-field { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.quote-field--wide { grid-column: 1 / -1; }
+.quote-field label { font-size: 0.9rem; font-weight: 600; color: var(--hp-ink-2); }
+.quote-field .p-inputtext, .quote-field .p-inputnumber, .quote-field .p-calendar { width: 100%; }
+.quote-field textarea { width: 100%; resize: vertical; min-height: 120px; line-height: 1.6; font-family: inherit; }
+.quote-field--wide .p-calendar { max-width: 320px; }
+.quote-required { color: var(--hp-brand); }
+.quote-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.quote-alert {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    background: var(--hp-danger-50);
+    border-radius: 14px;
+    padding: 1rem 1.15rem;
+    color: #7d281e;
+}
+.quote-alert h3 { font-size: 1rem; color: #7d281e; margin-bottom: 0.2rem; }
+.quote-alert p { font-size: 0.92rem; }
+
+.quote-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    padding-top: 0.5rem;
+}
+.quote-actions .p-button:first-child { padding: 0.9rem 1.8rem; background: var(--hp-ink); border-color: var(--hp-ink); }
+.quote-actions .p-button:first-child:not(:disabled):hover { background: var(--hp-brand-600); border-color: var(--hp-brand-600); }
+
+/* aside */
+.quote-aside { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 1rem; }
+
+.quote-side-card { padding: 1.5rem; }
+.quote-side-card h2 { font-size: 1.2rem; font-family: var(--hp-font); font-weight: 700; margin-bottom: 1rem; }
+.quote-side-card ul { list-style: none; display: flex; flex-direction: column; }
+.quote-side-card ul li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--hp-line);
+    font-size: 0.93rem;
+}
+.quote-side-card ul li:first-child { padding-top: 0; }
+.quote-side-card ul li > div { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.quote-side-card ul li strong { font-weight: 600; color: var(--hp-ink); }
+.quote-side-card ul li small { color: var(--hp-muted); font-size: 0.8rem; line-height: 1.5; }
+.quote-side-card ul li > span { white-space: nowrap; font-weight: 600; color: var(--hp-ink); }
+.quote-qty { color: var(--hp-muted); font-weight: 400; }
+.quote-side-card-total { display: flex; justify-content: space-between; padding-top: 1rem; font-size: 1rem; color: var(--hp-ink); }
+
+.quote-steps { padding-inline-start: 1.2rem; display: flex; flex-direction: column; gap: 0.75rem; color: var(--hp-ink-2); line-height: 1.6; font-size: 0.95rem; }
+.quote-steps li::marker { color: var(--hp-brand); font-weight: 700; }
+
+.quote-contact {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1rem 1.25rem;
+    border-radius: 18px;
+    background: var(--hp-sand);
+    color: var(--hp-ink-2);
+    text-decoration: none;
+}
+.quote-contact .pi {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--hp-surface);
+    color: var(--hp-brand);
+}
+.quote-contact span { display: flex; flex-direction: column; font-size: 0.88rem; }
+.quote-contact strong { color: var(--hp-ink); font-size: 1.05rem; direction: ltr; text-align: right; }
+.quote-contact:hover strong { color: var(--hp-brand-600); }
+
+@media (max-width: 900px) {
+    .quote-layout { grid-template-columns: 1fr; }
+    .quote-aside { position: static; }
+}
+
+@media (max-width: 560px) {
+    .quote-grid { grid-template-columns: 1fr; }
+    .quote-field--wide .p-calendar { max-width: none; }
+    .quote-actions { flex-direction: column-reverse; align-items: stretch; }
+    .quote-actions .p-button { width: 100%; justify-content: center; }
+}

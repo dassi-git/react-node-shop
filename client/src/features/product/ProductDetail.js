@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Checkbox } from 'primereact/checkbox';
 import { RadioButton } from 'primereact/radiobutton';
@@ -57,13 +57,14 @@ const ProductDetail = () => {
   const seasonByFruitKey = useMemo(() => new Map(seasonalFruits.map((season) => [season.fruitKey, season])), [seasonalFruits]);
 
   if (isProductLoading && !product) {
-    return <div className="product-detail-page"><h2>טוען מוצר...</h2></div>;
+    return <div className="product-detail-page product-detail-state"><i className="pi pi-spin pi-spinner" aria-hidden="true" /><p>טוען מוצר...</p></div>;
   }
 
   if (isProductError || !product) {
     return (
-      <div className="product-detail-page">
+      <div className="product-detail-page product-detail-state">
         <h2>המוצר לא נמצא</h2>
+        <p>ייתכן שהמוצר הוסר מהקטלוג.</p>
         <Button label="חזרה למוצרים" onClick={() => navigate('/allProduct')} />
       </div>
     );
@@ -120,6 +121,13 @@ const ProductDetail = () => {
   return (
     <div className="product-detail-page">
       <Toast ref={toast} />
+      <nav className="product-breadcrumb" aria-label="מיקום בדף">
+        <Link to="/">דף הבית</Link>
+        <i className="pi pi-angle-left" aria-hidden="true" />
+        <Link to="/allProduct">המוצרים</Link>
+        <i className="pi pi-angle-left" aria-hidden="true" />
+        <span aria-current="page">{product.name}</span>
+      </nav>
       <div className="product-detail-card">
         <div className="product-detail-grid">
           <div className="product-gallery-panel">
@@ -135,16 +143,18 @@ const ProductDetail = () => {
 
           <div className="product-detail-body">
             <div className="product-detail-meta">
-              <Tag value={product.category || 'General'} />
+              <span className="product-detail-category">{product.category || 'General'}</span>
               <Tag value={({ INSTOCK: 'במלאי', LOWSTOCK: 'מלאי נמוך', OUTOFSTOCK: 'אזל מהמלאי' })[product.inventoryStatus || 'INSTOCK'] || product.inventoryStatus} severity={product.inventoryStatus === 'LOWSTOCK' ? 'warning' : product.inventoryStatus === 'OUTOFSTOCK' ? 'danger' : 'success'} />
             </div>
             {product.inventoryStatus === 'LOWSTOCK' && <p className="product-low-stock-warning" role="status">מלאי נמוך - מומלץ להזמין בהקדם</p>}
 
             <h1>{product.name}</h1>
-            <div className="product-rating-row">
-              <Rating value={Number(product.rating) || 4.5} readOnly cancel={false} />
-              <span className="rating-text">{Number(product.rating) || 4.5}/5</span>
-            </div>
+            {Number(product.rating) > 0 && (
+              <div className="product-rating-row">
+                <Rating value={Number(product.rating)} readOnly cancel={false} />
+                <span className="rating-text">{Number(product.rating)}/5</span>
+              </div>
+            )}
 
             <div className="product-price-block">
               <div className="product-detail-price">₪{livePrice.toLocaleString('he-IL', { maximumFractionDigits: 2 })}</div>
@@ -155,7 +165,7 @@ const ProductDetail = () => {
               )}
             </div>
 
-            <p className="product-detail-description">{product.body || 'מוצר איכותי ושירותי, אידיאלי לשימוש יומיומי.'}</p>
+            {product.body && <p className="product-detail-description">{product.body}</p>}
 
             {customizationOptions.length > 0 && (
               <div className="product-customization-options">
@@ -206,13 +216,13 @@ const ProductDetail = () => {
             </div>
 
             <div className="product-feature-list">
-              <span>🍓 פירות טריים</span>
-              <span>🎨 עיצוב לפי בחירה</span>
-              <span>📝 הצעת מחיר לפני התשלום</span>
+              <span><i className="pi pi-sun" aria-hidden="true" /> פירות טריים</span>
+              <span><i className="pi pi-palette" aria-hidden="true" /> עיצוב לפי בחירה</span>
+              <span><i className="pi pi-file-edit" aria-hidden="true" /> הצעת מחיר לפני התשלום</span>
             </div>
 
             <div className="product-detail-actions">
-              <Button label={isAdding ? 'מוסיף...' : isUserLoggedIn ? 'הוסף לסל' : 'התחבר'} loading={isAdding} onClick={handleAddToBasket} />
+              <Button label={isAdding ? 'מוסיף...' : isUserLoggedIn ? 'הוספה לסל' : 'התחברות להזמנה'} icon={isUserLoggedIn ? 'pi pi-shopping-bag' : 'pi pi-sign-in'} loading={isAdding} onClick={handleAddToBasket} />
               <Button label="חזרה למוצרים" className="p-button-outlined" onClick={() => navigate('/allProduct')} />
             </div>
           </div>
@@ -247,12 +257,12 @@ const ProductDetail = () => {
             </div>
           )}
 
-          <h3>מוצרים דומים</h3>
+          <h2 className="similar-products-title">אולי יעניין אותך גם</h2>
           {similarProducts.length > 0 ? (
             <div className="similar-products-row">
               {similarProducts.map((item) => (
                 <button type="button" key={item._id} className="similar-product-card" onClick={() => navigate(`/product/${item._id}`)}>
-                  <img loading="lazy" src={item.image ? `${process.env.REACT_APP_API_URL ?? 'http://localhost:8888'}${item.image.startsWith('/') ? '' : '/'}${item.image}` : '/logo.png'} alt={item.name} />
+                  <span className="similar-product-media"><img loading="lazy" src={item.image ? `${process.env.REACT_APP_API_URL ?? 'http://localhost:8888'}${item.image.startsWith('/') ? '' : '/'}${item.image}` : '/logo.png'} alt={item.name} /></span>
                   <div className="similar-product-name"><strong>{item.name}</strong></div>
                   <div className="similar-product-price">₪{item.price}</div>
                 </button>

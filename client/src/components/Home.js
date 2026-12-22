@@ -1,119 +1,187 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Button } from 'primereact/button';
+import React, { useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { useGetAllProductQuery } from '../features/product/productSlice';
 import './Home.css';
 
-const Home = () => {
-    const navigate = useNavigate();
+const imageBase = process.env.REACT_APP_API_URL ?? 'http://localhost:8888';
+const imageUrl = (path) => (path ? encodeURI(`${imageBase}${path.startsWith('/') ? '' : '/'}${path}`) : '/logo.png');
 
-    const categories = [
-        { title: 'מארזי מתנה', icon: '🎁', text: 'בסטייל יוקרתי ומוביל' },
-        { title: 'עיצובי אירועים', icon: '✨', text: 'לחתונות, ימי הולדת ומסיבות' },
-        { title: 'פירות טריים', icon: '🍇', text: 'בחירה איכותית בכל הזמנה' },
-        { title: 'קולקציות עונתיות', icon: '🌿', text: 'מוצרים עדכניים ומושכים' },
-    ];
+const heroImages = {
+    main: '/תחרה שושנים.jpg',
+    top: '/פורים.jpg',
+    bottom: '/פירות הדר.jpg',
+};
+
+const occasions = [
+    { title: 'ברית', image: '/ברית2.jpg' },
+    { title: 'אירוסין', image: '/C&A.JPG' },
+    { title: 'בנין עדי עד', image: '/בנין עדי עד.jpg' },
+    { title: 'חנוכת הבית', image: '/חנוכת הבית.jpg' },
+    { title: 'סיום מסכת', image: '/סיום מסכת.jpg' },
+    { title: 'ראש השנה', image: '/ראש השנה.jpg' },
+    { title: 'הוקרה ומתנות', image: '/הוקרה(1).jpg' },
+    { title: 'ארגונים ומוסדות', image: '/מגש+לוגו.jpg' },
+];
+
+const steps = [
+    { icon: 'pi-search', title: 'בוחרים מוצר', text: 'מגש אישי, מגש אירוח או עיצוב פירות מרכזי לאירוע.' },
+    { icon: 'pi-sliders-h', title: 'מתאימים אישית', text: 'גודל, סגנון ותאריך משלוח, לפי מה שמתאים לאירוע שלכם.' },
+    { icon: 'pi-check-circle', title: 'מקבלים הצעת מחיר', text: 'מוצרים בהתאמה אישית מקבלים הצעת מחיר לאישור לפני התשלום.' },
+];
+
+const formatPrice = (value) => `₪${Number(value || 0).toLocaleString('he-IL')}`;
+
+const Home = () => {
+    const { data: products = [], isLoading } = useGetAllProductQuery();
+
+    const categories = useMemo(() => {
+        const map = new Map();
+        products.forEach((product) => {
+            const name = product.category || product.body;
+            if (!name) return;
+            if (!map.has(name)) map.set(name, { name, count: 0, image: product.image || product.images?.[0] });
+            map.get(name).count += 1;
+        });
+        return [...map.values()].slice(0, 3);
+    }, [products]);
+
+    const featured = useMemo(() => {
+        const list = [...products];
+        list.sort((a, b) => Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured)) || (Number(b.rating) || 0) - (Number(a.rating) || 0));
+        return list.slice(0, 4);
+    }, [products]);
 
     return (
-        <div className="home-container">
-            <section className="hero-section">
-                <div className="hero-content">
-                    <div className="hero-badge">🍓 🍊 🍇 🥝</div>
-                    <span className="eyebrow">קולקציית המותגים המובילה</span>
-                    <h1 className="hero-title">
-                        happily - חוויית קנייה יוקרתית לעיצובי אירועים ומוצרים איכותיים
-                    </h1>
-                    <p className="hero-subtitle">
-                        עיצובי מתנה, מארזים, נקניקים, פירות וסטייל יוקרתי לכל רגע מיוחד
-                    </p>
-                    <div className="hero-actions">
-                        <Button 
-                            label="גלו את הקולקציה" 
-                            icon="pi pi-arrow-left"
-                            className="hero-cta-button"
-                            size="large"
-                            onClick={() => navigate('/allProduct')}
-                        />
-                        <button className="secondary-outline" onClick={() => navigate('/quote-request')}>
-                            בקשת הצעת מחיר
-                        </button>
+        <div className="home">
+            <section className="home-hero">
+                <div className="home-hero-inner">
+                    <div className="home-hero-copy">
+                        <span className="home-kicker">מגשי פירות ועיצובים לאירועים</span>
+                        <h1>פירות טריים,<br />מעוצבים לרגע שלכם</h1>
+                        <p>
+                            Happily מכינה מגשי פירות, מגשים אישיים ועיצובי פירות מרכזיים לאירועים,
+                            לשמחות ולכנסים, בהתאמה אישית לכל הזמנה.
+                        </p>
+                        <div className="home-hero-actions">
+                            <Link to="/allProduct" className="btn-primary">
+                                לכל המוצרים <i className="pi pi-arrow-left" aria-hidden="true" />
+                            </Link>
+                            <Link to="/quote-request" className="btn-ghost">בקשת הצעת מחיר</Link>
+                        </div>
+                        <a href="tel:0527194680" className="home-hero-phone">
+                            <i className="pi pi-phone" aria-hidden="true" />
+                            להזמנות ושאלות: <strong>052-7194680</strong>
+                        </a>
                     </div>
 
-                </div>
-
-                <div className="hero-visual" aria-label="product showcase">
-                    <div className="visual-card feature-card-main">
-                        <span className="card-tag">הקולקציה החמה</span>
-                        <h3>מארזי חברות ומזון</h3>
-                        <p>עיצוב אישי, פירות טריים, הצעת מחיר מותאמת</p>
+                    <div className="home-hero-gallery" aria-hidden="true">
+                        <img className="hg-main" src={imageUrl(heroImages.main)} alt="" />
+                        <img className="hg-top" src={imageUrl(heroImages.top)} alt="" />
+                        <img className="hg-bottom" src={imageUrl(heroImages.bottom)} alt="" />
                     </div>
-                    <div className="visual-card mini-card one">🎉</div>
-                    <div className="visual-card mini-card two">🍊</div>
-                    <div className="visual-card mini-card three">💝</div>
-                </div>
-
-                <div className="hero-image-decoration">
-                    <div className="decoration-circle circle-1"></div>
-                    <div className="decoration-circle circle-2"></div>
-                    <div className="decoration-circle circle-3"></div>
                 </div>
             </section>
 
-            <section className="category-showcase">
-                <div className="section-head">
-                    <span className="section-kicker">קולקציות מובילות</span>
-                    <h2>בחרו את הסגנון שמתאים לכם</h2>
-                </div>
+            {categories.length > 0 && (
+                <section className="home-section">
+                    <div className="home-section-head">
+                        <div>
+                            <span className="home-kicker">הקטגוריות</span>
+                            <h2>מה תרצו להזמין?</h2>
+                        </div>
+                        <Link to="/allProduct" className="text-link">לכל המוצרים <i className="pi pi-arrow-left" aria-hidden="true" /></Link>
+                    </div>
+                    <div className="home-categories">
+                        {categories.map((category) => (
+                            <Link
+                                key={category.name}
+                                to={`/allProduct?category=${encodeURIComponent(category.name)}`}
+                                className="home-category"
+                            >
+                                <img src={imageUrl(category.image)} alt="" loading="lazy" />
+                                <div className="home-category-label">
+                                    <h3>{category.name}</h3>
+                                    <span>{category.count} מוצרים <i className="pi pi-arrow-left" aria-hidden="true" /></span>
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
+                </section>
+            )}
 
-                <div className="categories-grid">
-                    {categories.map((category) => (
-                        <button key={category.title} className="category-card" onClick={() => navigate('/allProduct')}>
-                            <div className="category-icon">{category.icon}</div>
-                            <h3>{category.title}</h3>
-                            <p>{category.text}</p>
-                        </button>
+            <section className="home-section">
+                <div className="home-section-head">
+                    <div>
+                        <span className="home-kicker">מהקטלוג</span>
+                        <h2>מוצרים נבחרים</h2>
+                    </div>
+                    <Link to="/allProduct" className="text-link">לקטלוג המלא <i className="pi pi-arrow-left" aria-hidden="true" /></Link>
+                </div>
+                <div className="home-products">
+                    {isLoading && [0, 1, 2, 3].map((i) => <div key={i} className="home-product skeleton" />)}
+                    {featured.map((product) => (
+                        <Link key={product._id} to={`/product/${product._id}`} className="home-product">
+                            <div className="home-product-media">
+                                <img src={imageUrl(product.image || product.images?.[0])} alt={product.name} loading="lazy" />
+                            </div>
+                            <div className="home-product-body">
+                                <span className="home-product-cat">{product.category}</span>
+                                <h3>{product.name}</h3>
+                                <span className="home-product-price">{formatPrice(product.price)}</span>
+                            </div>
+                        </Link>
                     ))}
                 </div>
             </section>
 
-            <section className="features-section">
-                <div className="features-container">
-                    <div className="feature-card">
-                        <div className="feature-icon-wrapper">
-                            <i className="pi pi-heart-fill feature-icon"></i>
-                        </div>
-                        <h3>עיצובים מושלמים</h3>
-                        <p>כל מוצר נבנה בקפידה עם עין למשמעות, צבע וטעם</p>
+            <section className="home-section">
+                <div className="home-section-head">
+                    <div>
+                        <span className="home-kicker">מהאירועים שלנו</span>
+                        <h2>עיצובים לכל שמחה</h2>
                     </div>
-                    <div className="feature-card">
-                        <div className="feature-icon-wrapper">
-                            <i className="pi pi-sparkles feature-icon"></i>
-                        </div>
-                        <h3>איכות משובחת</h3>
-                        <p>בחרנו ספקים איכותיים ומוצרים שמשאירים רושם</p>
-                    </div>
-                    <div className="feature-card">
-                        <div className="feature-icon-wrapper">
-                            <i className="pi pi-gift feature-icon"></i>
-                        </div>
-                        <h3>התאמה לכל אירוע</h3>
-                        <p>מתנות, מארזי פירות, אירועים פרטים וציבוריים</p>
-                    </div>
+                    <Link to="/quote-request" className="text-link">לתכנון האירוע שלכם <i className="pi pi-arrow-left" aria-hidden="true" /></Link>
+                </div>
+                <div className="home-occasions">
+                    {occasions.map((occasion) => (
+                        <figure key={occasion.title} className="home-occasion">
+                            <img src={imageUrl(occasion.image)} alt={`עיצוב פירות ל${occasion.title}`} loading="lazy" />
+                            <figcaption>{occasion.title}</figcaption>
+                        </figure>
+                    ))}
                 </div>
             </section>
 
-            <section className="contact-section">
-                <div className="contact-content">
-                    <h2 className="contact-title">בואו ליצור ביחד משהו מיוחד</h2>
-                    <p className="contact-subtitle">נשמח לעזור לכם להפוך את האירוע שלכם למושלם</p>
-                    <div className="contact-details">
-                        <a href="tel:0527194680" className="contact-item">
-                            <i className="pi pi-phone"></i>
-                            <span>052-7194680</span>
-                        </a>
-                        <a href="mailto:100happily@gmail.com" className="contact-item">
-                            <i className="pi pi-envelope"></i>
-                            <span>100happily@gmail.com</span>
-                        </a>
+            <section className="home-section">
+                <div className="home-steps">
+                    <div className="home-steps-head">
+                        <span className="home-kicker">איך מזמינים</span>
+                        <h2>שלושה צעדים להזמנה</h2>
+                    </div>
+                    <ol className="home-steps-list">
+                        {steps.map((step, index) => (
+                            <li key={step.title}>
+                                <span className="home-step-num">{index + 1}</span>
+                                <div>
+                                    <h3>{step.title}</h3>
+                                    <p>{step.text}</p>
+                                </div>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+            </section>
+
+            <section className="home-section">
+                <div className="home-cta">
+                    <img src={imageUrl('/אירוע(1).jpg')} alt="" aria-hidden="true" loading="lazy" />
+                    <div className="home-cta-copy">
+                        <h2>מתכננים אירוע?</h2>
+                        <p>ספרו לנו על האירוע, הכמות והתאריך, ונחזור אליכם עם הצעת מחיר מותאמת.</p>
+                        <div className="home-hero-actions">
+                            <Link to="/quote-request" className="btn-light">בקשת הצעת מחיר</Link>
+                            <a href="tel:0527194680" className="btn-outline-light"><i className="pi pi-phone" aria-hidden="true" /> 052-7194680</a>
+                        </div>
                     </div>
                 </div>
             </section>

@@ -18,7 +18,7 @@ import { Dropdown } from 'primereact/dropdown';
 import { Slider } from 'primereact/slider';
 // import { useUppdateProductMutation } from "../basket/basketSlise";
 // import DeleteProduct from "./deleteProduct";
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import { Link } from "react-router-dom"
 import GetBasket from "../basket/getBasket";
 import AddProductToBasket from "../basket/addProductToBasket";
@@ -34,7 +34,7 @@ const AllProduct = () => {
             _id: product._id || product.id || `product-${index}`,
             category: product.category || product.body || 'General',
             inventoryStatus: product.inventoryStatus || product.productExist || product.productExit || 'INSTOCK',
-            rating: Number(product.rating) || 4.5
+            rating: Number(product.rating) || 0
         })),
         [products]
     );
@@ -46,7 +46,8 @@ const AllProduct = () => {
     const [addingProductId, setAddingProductId] = useState(null);
 
     const [showFilters, setShowFilters] = useState(false);
-    const [selectedCategory, setSelectedCategory] = useState('All');
+    const [searchParams] = useSearchParams();
+    const [selectedCategory, setSelectedCategory] = useState(() => searchParams.get('category') || 'All');
     const [searchTerm, setSearchTerm] = useState('');
     const [priceRange, setPriceRange] = useState([0, 1000]);
     const [minimumRating, setMinimumRating] = useState(0);
@@ -237,10 +238,12 @@ const AllProduct = () => {
                     <Link to={`/product/${product._id}`} className="cat-card-name">{product.name}</Link>
                     <div className="cat-card-meta">
                         <span className="cat-card-price">₪{Number(product.price || 0).toLocaleString('he-IL')}</span>
-                        <span className="cat-card-rating" aria-label={`דירוג ${Number(product.rating || 0).toFixed(1)} מתוך 5`}>
-                            <i className="pi pi-star-fill" aria-hidden="true"></i>
-                            {Number(product.rating || 0).toFixed(1)}
-                        </span>
+                        {product.rating > 0 && (
+                            <span className="cat-card-rating" aria-label={`דירוג ${Number(product.rating).toFixed(1)} מתוך 5`}>
+                                <i className="pi pi-star-fill" aria-hidden="true"></i>
+                                {Number(product.rating).toFixed(1)}
+                            </span>
+                        )}
                     </div>
                 </div>
 

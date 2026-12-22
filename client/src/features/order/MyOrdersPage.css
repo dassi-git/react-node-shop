@@ -1,0 +1,56 @@
+.mo-list { display: flex; flex-direction: column; gap: 1rem; }
+
+.mo-order { padding: 1.4rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+
+.mo-order-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.mo-order-head > div { display: flex; flex-direction: column; gap: 0.15rem; }
+.mo-order-number { color: var(--hp-ink); font-size: 1.05rem; }
+.mo-order-date { color: var(--hp-muted); font-size: 0.88rem; }
+
+.mo-items { list-style: none; border-top: 1px solid var(--hp-line); }
+.mo-items li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.65rem 0; border-bottom: 1px solid var(--hp-line); color: var(--hp-ink-2); }
+.mo-items li small { display: block; color: var(--hp-muted); font-size: 0.8rem; margin-top: 0.15rem; }
+.mo-items li > span:last-child { white-space: nowrap; font-weight: 600; color: var(--hp-ink); }
+
+.mo-quote {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+    background: var(--hp-sand);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+}
+.mo-quote div { display: flex; flex-direction: column; gap: 0.1rem; }
+.mo-quote dt { font-size: 0.78rem; color: var(--hp-muted); }
+.mo-quote dd { margin: 0; font-weight: 700; color: var(--hp-ink); }
+.mo-quote .mo-quote-notes { grid-column: 1 / -1; }
+.mo-quote .mo-quote-notes dd { font-weight: 400; }
+
+.mo-order-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.mo-total { display: flex; align-items: baseline; gap: 0.6rem; }
+.mo-total span { color: var(--hp-muted); font-size: 0.92rem; }
+.mo-total strong { font-size: 1.3rem; color: var(--hp-ink); }
+
+.mo-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.mo-note {
+    flex-basis: 100%;
+    background: var(--hp-gold-50);
+    color: #6f4a0f;
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.mo-state { padding: 3rem 1.5rem; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.6rem; color: var(--hp-muted); }
+.mo-state .pi { font-size: 1.6rem; color: var(--hp-brand); width: 64px; height: 64px; border-radius: 50%; background: var(--hp-sand); display: grid; place-items: center; }
+.mo-state h2 { font-size: 1.4rem; color: var(--hp-ink); }
+.mo-link { margin-top: 0.75rem; background: var(--hp-ink); color: #fff; text-decoration: none; padding: 0.75rem 1.5rem; border-radius: 999px; font-weight: 600; }
+.mo-link:hover { background: var(--hp-brand-600); color: #fff; }
+
+@media (max-width: 560px) {
+    .mo-order { padding: 1.15rem; }
+    .mo-quote { grid-template-columns: 1fr 1fr; }
+    .mo-actions, .mo-actions .p-button { width: 100%; }
+    .mo-actions .p-button { justify-content: center; }
+}

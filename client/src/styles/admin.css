@@ -1,0 +1,268 @@
+/* ==========================================================================
+   Admin pages skin: brings the older admin stylesheets (products, users,
+   orders, product form, profile) onto the Happily tokens. Loaded last.
+   Selectors are prefixed with .App to outrank the page stylesheets.
+   ========================================================================== */
+
+/* page shells */
+.App .admin-products-container,
+.App .admin-user-list-container,
+.App .create-product-container,
+.App .user-profile-container {
+    background: transparent;
+    min-height: 0;
+    font-family: var(--hp-font);
+}
+
+/* heroes become plain page headings */
+.App .admin-products-hero,
+.App .admin-user-hero,
+.App .create-product-hero,
+.App .user-profile-hero {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 2.5rem 1.5rem 0;
+    margin: 0 auto 1.75rem;
+    max-width: var(--hp-container);
+    text-align: right;
+    color: var(--hp-ink);
+}
+
+.App .admin-products-hero-content { max-width: none; align-items: flex-end; }
+
+.App .admin-products-hero-title,
+.App .admin-user-hero-title,
+.App .create-product-hero-title,
+.App .user-profile-hero-title {
+    font-family: var(--hp-font-display);
+    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+    font-weight: 700;
+    color: var(--hp-ink);
+    text-shadow: none;
+    margin-bottom: 0.4rem;
+}
+
+.App .admin-products-hero-subtitle,
+.App .admin-user-hero-subtitle,
+.App .create-product-hero-subtitle,
+.App .user-profile-hero-subtitle {
+    font-size: 1.02rem;
+    color: var(--hp-muted);
+    opacity: 1;
+}
+
+.App .admin-products-hero .p-button,
+.App .admin-products-add-btn.p-button {
+    background: var(--hp-ink) !important;
+    border: 1px solid var(--hp-ink) !important;
+    color: #fff !important;
+    box-shadow: none !important;
+    border-radius: 999px !important;
+    padding: 0.7rem 1.3rem !important;
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+    transform: none !important;
+}
+.App .admin-products-hero .p-button.p-button-outlined {
+    background: var(--hp-surface) !important;
+    color: var(--hp-ink) !important;
+    border-color: var(--hp-line-strong) !important;
+}
+.App .admin-products-hero .p-button:hover { background: var(--hp-brand-600) !important; border-color: var(--hp-brand-600) !important; color: #fff !important; }
+
+.App .admin-products-content,
+.App .admin-user-content {
+    max-width: var(--hp-container);
+    padding: 0 1.5rem 4rem;
+}
+
+/* stat cards */
+.App .admin-products-stat-card,
+.App .admin-user-stat-card {
+    background: var(--hp-surface);
+    border: 1px solid var(--hp-line);
+    border-radius: 18px;
+    box-shadow: none;
+    padding: 1.25rem 1.35rem;
+    transform: none;
+    animation: none;
+}
+.App .admin-products-stat-card:hover,
+.App .admin-user-stat-card:hover { transform: none; box-shadow: var(--hp-shadow-sm); }
+
+.App .stat-card-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    box-shadow: none;
+    font-size: 1.1rem;
+}
+.App .stat-card-icon-primary { background: var(--hp-brand-50); color: var(--hp-brand-600); }
+.App .stat-card-icon-success { background: var(--hp-leaf-50); color: var(--hp-leaf); }
+.App .stat-card-icon-warning { background: var(--hp-gold-50); color: #9a6413; }
+.App .stat-card-icon-info { background: var(--hp-sand); color: var(--hp-ink-2); }
+.App .stat-card-icon i, .App .stat-card-icon .pi { color: inherit; }
+
+.App .stat-card-content h3 {
+    font-family: var(--hp-font);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--hp-ink);
+}
+.App .stat-card-content p { color: var(--hp-muted); font-size: 0.88rem; }
+
+/* main cards */
+.App .admin-products-card,
+.App .admin-user-card {
+    background: var(--hp-surface);
+    border: 1px solid var(--hp-line);
+    border-radius: 22px;
+    box-shadow: none;
+    padding: 1.5rem;
+}
+
+.App .admin-products-header,
+.App .admin-user-header { border-bottom: 1px solid var(--hp-line); padding-bottom: 1.1rem; margin-bottom: 1.1rem; }
+.App .admin-products-stats, .App .admin-user-stats { color: var(--hp-ink); font-family: var(--hp-font); }
+.App .admin-products-stats i, .App .admin-user-stats i { color: var(--hp-brand); }
+
+.App .admin-products-search input,
+.App .admin-user-search input { border-radius: 999px; border: 1px solid var(--hp-line-strong); }
+
+/* tables */
+.App .admin-products-table .p-datatable-thead > tr > th,
+.App .admin-user-table .p-datatable-thead > tr > th {
+    background: var(--hp-sand) !important;
+    color: var(--hp-ink-2) !important;
+    border-bottom: 1px solid var(--hp-line) !important;
+    font-size: 0.85rem;
+}
+.App .admin-products-table .p-datatable-tbody > tr,
+.App .admin-user-table .p-datatable-tbody > tr { background: var(--hp-surface) !important; }
+.App .admin-products-table .p-datatable-tbody > tr:hover,
+.App .admin-user-table .p-datatable-tbody > tr:hover,
+.App .admin-products-table .p-datatable-tbody > tr.p-row-odd:hover,
+.App .admin-user-table .p-datatable-tbody > tr.p-row-odd:hover { background: #fdfaf6 !important; }
+.App .admin-products-table .p-datatable-tbody > tr.p-row-odd,
+.App .admin-user-table .p-datatable-tbody > tr.p-row-odd { background: #fdfbf8 !important; }
+.App .admin-products-table .p-datatable-tbody > tr > td,
+.App .admin-user-table .p-datatable-tbody > tr > td { border-color: var(--hp-line) !important; color: var(--hp-ink-2); }
+
+.App .admin-product-image { border-radius: 12px; box-shadow: none; }
+.App .admin-product-price { color: var(--hp-ink); font-weight: 700; }
+
+/* row action buttons: quiet icon buttons */
+.App .admin-products-table .p-button.p-button-warning,
+.App .admin-user-table .p-button.p-button-warning,
+.App .admin-products-table .p-button.p-button-danger,
+.App .admin-user-table .p-button.p-button-danger {
+    background: transparent !important;
+    border: 1px solid var(--hp-line-strong) !important;
+    color: var(--hp-ink-2) !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+.App .admin-products-table .p-button.p-button-warning:hover,
+.App .admin-user-table .p-button.p-button-warning:hover { background: var(--hp-sand) !important; color: var(--hp-ink) !important; }
+.App .admin-products-table .p-button.p-button-danger:hover,
+.App .admin-user-table .p-button.p-button-danger:hover { background: var(--hp-danger-50) !important; color: var(--hp-danger) !important; border-color: rgba(192, 57, 43, 0.35) !important; }
+
+.App .user-role-badge { border-radius: 999px; box-shadow: none; font-size: 0.75rem; letter-spacing: 0.02em; }
+.App .user-role-badge.admin { background: var(--hp-ink); color: #fff; }
+.App .user-role-badge.user { background: var(--hp-sand); color: var(--hp-ink-2); }
+
+/* dialogs */
+.admin-products-dialog .p-dialog-header,
+.admin-user-dialog .p-dialog-header { background: var(--hp-surface) !important; color: var(--hp-ink) !important; }
+.admin-products-dialog .p-dialog-header .p-dialog-title,
+.admin-user-dialog .p-dialog-header .p-dialog-title { color: var(--hp-ink) !important; }
+.admin-products-dialog .p-dialog-header .p-dialog-header-icon,
+.admin-user-dialog .p-dialog-header .p-dialog-header-icon { color: var(--hp-muted) !important; }
+
+/* admin orders */
+.App .admin-orders-page { max-width: var(--hp-container); color: var(--hp-ink-2); padding: 0.5rem 1.5rem 4rem; }
+.App .admin-orders-hero { border-bottom: 0; padding: 2rem 0 0.5rem; }
+.App .admin-orders-hero span { color: var(--hp-brand); text-transform: none; letter-spacing: 0.04em; font-weight: 700; }
+.App .admin-orders-hero h1 { font-family: var(--hp-font-display); font-weight: 700; font-size: clamp(1.9rem, 3.4vw, 2.6rem); color: var(--hp-ink); }
+.App .admin-orders-hero p { color: var(--hp-muted); }
+.App .admin-orders-stats > div,
+.App .admin-orders-panel { border: 1px solid var(--hp-line); border-radius: 18px; box-shadow: none; }
+.App .admin-orders-panel { border-radius: 22px; padding: 1.5rem; }
+.App .admin-orders-stats i {
+    color: var(--hp-brand-600);
+    background: var(--hp-brand-50);
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 1.1rem;
+}
+.App .admin-orders-stats span { color: var(--hp-muted); }
+.App .admin-orders-stats strong { color: var(--hp-ink); }
+.App .admin-orders-toolbar .p-input-icon-left { position: relative; display: block; }
+.App .admin-orders-toolbar .p-input-icon-left > i { position: absolute; top: 50%; right: 0.95rem; left: auto; transform: translateY(-50%); margin: 0; color: var(--hp-muted); }
+.App .admin-orders-toolbar .p-input-icon-left > input { padding-right: 2.5rem; border-radius: 999px; }
+.App .admin-orders-state i { color: var(--hp-brand); }
+
+/* order dialog quote box */
+.admin-order-dialog .quote-summary { background: var(--hp-sand); border-right: 0; border-radius: 14px; }
+
+/* profile */
+.App .user-profile-hero-content { max-width: none; margin: 0; gap: 1.25rem; }
+.App .user-profile-avatar {
+    background: var(--hp-brand-50) !important;
+    color: var(--hp-brand-600) !important;
+    width: 76px !important;
+    height: 76px !important;
+    font-size: 1.8rem !important;
+    border: 0;
+    box-shadow: none;
+}
+.App .user-profile-content { max-width: var(--hp-container); padding: 0 1.5rem 4rem; }
+.App .profile-stat-card, .App .user-profile-card, .App .create-product-card {
+    background: var(--hp-surface);
+    border: 1px solid var(--hp-line);
+    border-radius: 20px;
+    box-shadow: none;
+    transform: none;
+    animation: none;
+}
+.App .stat-icon { border-radius: 14px; box-shadow: none; }
+.App .stat-icon-primary { background: var(--hp-brand-50); color: var(--hp-brand-600); }
+.App .stat-icon-success { background: var(--hp-leaf-50); color: var(--hp-leaf); }
+.App .stat-icon-info { background: var(--hp-sand); color: var(--hp-ink-2); }
+.App .stat-icon i { color: inherit; }
+.App .stat-value { color: var(--hp-ink); }
+.App .stat-label { color: var(--hp-muted); }
+.App .user-profile-header h2 { font-family: var(--hp-font); color: var(--hp-ink); }
+.App .user-profile-header h2 i, .App .password-section-title i { color: var(--hp-brand); }
+.App .user-profile-form .p-button:not(.p-button-outlined):not(.p-button-text) { background: var(--hp-ink); border: 1px solid var(--hp-ink); transform: none; box-shadow: none; }
+.App .user-profile-form .p-button:not(.p-button-outlined):not(.p-button-text):hover { background: var(--hp-brand-600); border-color: var(--hp-brand-600); }
+.App .user-profile-form .p-inputtext:enabled:focus,
+.App .user-profile-form .p-password input:enabled:focus { border-color: var(--hp-brand); box-shadow: var(--focus-ring); }
+
+/* product create / update */
+.App .create-product-content { max-width: 960px; }
+.App .create-product-submit-btn.p-button {
+    background: var(--hp-ink) !important;
+    border: 1px solid var(--hp-ink) !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+.App .create-product-submit-btn.p-button:hover { background: var(--hp-brand-600) !important; border-color: var(--hp-brand-600) !important; }
+.App .admin-user-table .p-datatable-header { background: var(--hp-sand) !important; color: var(--hp-ink) !important; }
+
+@media (max-width: 640px) {
+    .App .admin-products-hero, .App .admin-user-hero, .App .create-product-hero, .App .user-profile-hero { padding: 1.5rem 1rem 0; margin-bottom: 1.25rem; }
+    .App .admin-products-content, .App .admin-user-content { padding: 0 1rem 3rem; }
+    .App .admin-products-card, .App .admin-user-card { padding: 1rem; border-radius: 18px; }
+    .App .admin-orders-page { padding: 0.5rem 1rem 3rem; }
+    .App .user-profile-content { padding: 0 1rem 3rem; }
+}
+
+.App .create-product-card { padding: clamp(1.25rem, 3vw, 2.25rem); }
+.App .create-product-card .p-card-body,
+.App .create-product-card .p-card-content { padding: 0; }
+.App .admin-orders-panel td small { display: block; color: var(--hp-muted); margin-top: 0.15rem; }

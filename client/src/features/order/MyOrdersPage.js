@@ -1,11 +1,12 @@
 import React from 'react'
-import { Card } from 'primereact/card'
+import { Link } from 'react-router-dom'
 import { Button } from 'primereact/button'
 import { Tag } from 'primereact/tag'
 import { Toast } from 'primereact/toast'
 import { useGetMyOrdersQuery, useAcceptQuoteMutation, useRejectQuoteMutation, useCreateManualPaymentMutation } from './orderSlice'
+import './MyOrdersPage.css'
 
-const statusLabels = {
+export const statusLabels = {
     draft: 'טיוטה',
     quote_requested: 'ממתין להצעת מחיר',
     quote_sent: 'הצעת מחיר נשלחה',
@@ -89,103 +90,111 @@ const MyOrdersPage = () => {
     }
 
     return (
-        <div style={{ maxWidth: 1100, margin: '32px auto', padding: 16 }}>
+        <div className="hp-page hp-page--narrow my-orders-page">
             <Toast ref={toast} />
-            <Card title="ההזמנות שלי">
-                {isLoading ? (
-                    <p>טוען הזמנות...</p>
-                ) : orders.length === 0 ? (
-                    <p>עדיין אין הזמנות.</p>
-                ) : (
-                    <div style={{ display: 'grid', gap: 18 }}>
-                        {orders.map((order) => (
-                            <div key={order._id} style={{ border: '1px solid #ececec', borderRadius: 14, padding: 18 }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-                                    <div>
-                                        <strong>{order.orderNumber}</strong>
-                                        <div>תאריך: {new Date(order.createdAt).toLocaleDateString('he-IL')}</div>
-                                    </div>
-                                    <Tag value={statusLabels[order.status] || order.status} severity={order.status === 'paid' || order.status === 'confirmed' ? 'success' : 'info'} />
+            <header className="hp-page-head">
+                <div>
+                    <span className="hp-eyebrow">החשבון שלי</span>
+                    <h1 className="hp-page-title">ההזמנות שלי</h1>
+                    <p className="hp-page-sub">כאן מופיעות הבקשות שלכם, הצעות המחיר והסטטוס של כל הזמנה.</p>
+                </div>
+            </header>
+            {isLoading ? (
+                <div className="hp-card mo-state"><i className="pi pi-spin pi-spinner" aria-hidden="true" /><p>טוען הזמנות...</p></div>
+            ) : orders.length === 0 ? (
+                <div className="hp-card mo-state">
+                    <i className="pi pi-receipt" aria-hidden="true" />
+                    <h2>עדיין אין הזמנות</h2>
+                    <p>אחרי ששולחים בקשת הצעת מחיר, היא תופיע כאן.</p>
+                    <Link to="/allProduct" className="mo-link">לכל המוצרים</Link>
+                </div>
+            ) : (
+                <div className="mo-list">
+                    {orders.map((order) => (
+                        <article key={order._id} className="hp-card mo-order">
+                            <header className="mo-order-head">
+                                <div>
+                                    <strong className="mo-order-number">{order.orderNumber}</strong>
+                                    <span className="mo-order-date">{new Date(order.createdAt).toLocaleDateString('he-IL')}</span>
                                 </div>
+                                <Tag value={statusLabels[order.status] || order.status} severity={order.status === 'paid' || order.status === 'confirmed' ? 'success' : 'info'} />
+                            </header>
 
-                                <div style={{ marginTop: 12 }}>
-                                    {order.items?.map((item, index) => (
-                                        <div key={`${order._id}-${index}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginBottom: 8 }}>
-                                            <span>
-                                                {item.productName}
-                                                {item.seasonalSnapshot?.length > 0 && (
-                                                    <small style={{ display: 'block', color: '#64748b' }}>
-                                                        {item.seasonalSnapshot.map((season) => `${season.displayName}${season.status === 'premium' ? ` (+${season.priceAdjustment} ₪)` : ''}`).join(', ')}
-                                                    </small>
-                                                )}
-                                            </span>
-                                            <span>{item.totalPrice || 0} ₪</span>
-                                        </div>
-                                    ))}
-                                </div>
-
-                                <div style={{ marginTop: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-                                    <strong>סך הכל: {order.finalPrice || order.totalPrice || 0} ₪</strong>
-
-                                    {order.quote && (
-                                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                                            {(order.status === 'quote_sent' || order.status === 'quote_requested') && (
-                                                <>
-                                                    <Button
-                                                        label={isAccepting ? 'מאשר...' : 'אשר הצעה'}
-                                                        onClick={() => handleAcceptQuote(order.quote._id)}
-                                                        disabled={isAccepting || isRejecting}
-                                                    />
-                                                    <Button
-                                                        label={isRejecting ? 'דוחה...' : 'דחה הצעה'}
-                                                        severity="secondary"
-                                                        className="p-button-outlined"
-                                                        onClick={() => handleRejectQuote(order.quote._id)}
-                                                        disabled={isAccepting || isRejecting}
-                                                    />
-                                                </>
+                            <ul className="mo-items">
+                                {order.items?.map((item, index) => (
+                                    <li key={`${order._id}-${index}`}>
+                                        <span>
+                                            {item.productName}
+                                            {item.seasonalSnapshot?.length > 0 && (
+                                                <small>
+                                                    {item.seasonalSnapshot.map((season) => `${season.displayName}${season.status === 'premium' ? ` (+${season.priceAdjustment} ₪)` : ''}`).join(', ')}
+                                                </small>
                                             )}
+                                        </span>
+                                        <span>{item.totalPrice || 0} ₪</span>
+                                    </li>
+                                ))}
+                            </ul>
 
-                                            {order.status === 'quote_accepted' && (
-                                                <>
-                                                    <div style={{ flexBasis: '100%', background: '#fff8e1', border: '1px solid #f0c36d', borderRadius: 8, padding: 12 }} role="note">
-                                                        <strong>פתרון תשלום זמני</strong>
-                                                        <div>עד להגדרת סליקה עסקית, ניתן לבקש תשלום בהעברה בנקאית או במזומן. האישור מתבצע ידנית על ידי מנהל בלבד.</div>
-                                                    </div>
-                                                    <Button
-                                                        label={isManualPaying ? 'שולח בקשה...' : 'בקשת תשלום בהעברה'}
-                                                        icon="pi pi-building"
-                                                        severity="warning"
-                                                        onClick={() => handleManualPayment(order, 'bank_transfer')}
-                                                        disabled={isManualPaying}
-                                                    />
-                                                    <Button
-                                                        label={isManualPaying ? 'שולח בקשה...' : 'בקשת תשלום במזומן'}
-                                                        icon="pi pi-money-bill"
-                                                        severity="warning"
-                                                        className="p-button-outlined"
-                                                        onClick={() => handleManualPayment(order, 'cash')}
-                                                        disabled={isManualPaying}
-                                                    />
-                                                </>
-                                            )}
-                                        </div>
-                                    )}
-                                </div>
+                            {order.quote && (
+                                <dl className="mo-quote">
+                                    <div><dt>הצעת מחיר</dt><dd>{order.quote.quotePrice || 0} ₪</dd></div>
+                                    <div><dt>דמי משלוח</dt><dd>{order.quote.deliveryFee || 0} ₪</dd></div>
+                                    <div><dt>מקדמה</dt><dd>{order.quote.depositAmount || 0} ₪</dd></div>
+                                    {order.quote.notes && <div className="mo-quote-notes"><dt>הערות</dt><dd>{order.quote.notes}</dd></div>}
+                                </dl>
+                            )}
+
+                            <footer className="mo-order-foot">
+                                <div className="mo-total"><span>סך הכל</span><strong>{order.finalPrice || order.totalPrice || 0} ₪</strong></div>
 
                                 {order.quote && (
-                                    <div style={{ marginTop: 14, background: '#fafafa', borderRadius: 10, padding: 12 }}>
-                                        <div><strong>הצעת מחיר:</strong> {order.quote.quotePrice || 0} ₪</div>
-                                        <div><strong>דמי משלוח:</strong> {order.quote.deliveryFee || 0} ₪</div>
-                                        <div><strong>מקדמה:</strong> {order.quote.depositAmount || 0} ₪</div>
-                                        {order.quote.notes && <div><strong>הערות:</strong> {order.quote.notes}</div>}
+                                    <div className="mo-actions">
+                                        {(order.status === 'quote_sent' || order.status === 'quote_requested') && (
+                                            <>
+                                                <Button
+                                                    label={isAccepting ? 'מאשר...' : 'אישור ההצעה'}
+                                                    icon="pi pi-check"
+                                                    onClick={() => handleAcceptQuote(order.quote._id)}
+                                                    disabled={isAccepting || isRejecting}
+                                                />
+                                                <Button
+                                                    label={isRejecting ? 'דוחה...' : 'דחיית ההצעה'}
+                                                    className="p-button-outlined"
+                                                    onClick={() => handleRejectQuote(order.quote._id)}
+                                                    disabled={isAccepting || isRejecting}
+                                                />
+                                            </>
+                                        )}
+
+                                        {order.status === 'quote_accepted' && (
+                                            <>
+                                                <div className="mo-note" role="note">
+                                                    <strong>פתרון תשלום זמני</strong>
+                                                    <div>עד להגדרת סליקה עסקית, ניתן לבקש תשלום בהעברה בנקאית או במזומן. האישור מתבצע ידנית על ידי מנהל בלבד.</div>
+                                                </div>
+                                                <Button
+                                                    label={isManualPaying ? 'שולח בקשה...' : 'בקשת תשלום בהעברה'}
+                                                    icon="pi pi-building"
+                                                    onClick={() => handleManualPayment(order, 'bank_transfer')}
+                                                    disabled={isManualPaying}
+                                                />
+                                                <Button
+                                                    label={isManualPaying ? 'שולח בקשה...' : 'בקשת תשלום במזומן'}
+                                                    icon="pi pi-money-bill"
+                                                    className="p-button-outlined"
+                                                    onClick={() => handleManualPayment(order, 'cash')}
+                                                    disabled={isManualPaying}
+                                                />
+                                            </>
+                                        )}
                                     </div>
                                 )}
-                            </div>
-                        ))}
-                    </div>
-                )}
-            </Card>
+                            </footer>
+                        </article>
+                    ))}
+                </div>
+            )}
         </div>
     )
 }

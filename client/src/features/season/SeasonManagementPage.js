@@ -8,6 +8,7 @@ import { InputTextarea } from 'primereact/inputtextarea'
 import { Tag } from 'primereact/tag'
 import { Toast } from 'primereact/toast'
 import { useCancelSeasonMutation, useCreateSeasonMutation, useGetAllSeasonsQuery, useGetCurrentSeasonsQuery, useUpdateSeasonMutation } from './seasonSlice'
+import './SeasonManagementPage.css'
 
 const createEmptyForm = () => ({ fruitKey: '', displayName: '', validFrom: null, validUntil: null, status: 'available', priceAdjustment: 0, active: true, customerMessage: '', internalNote: '' })
 const statuses = [{ label: 'זמין', value: 'available' }, { label: 'פרימיום עם תוספת', value: 'premium' }, { label: 'לא זמין', value: 'unavailable' }]
@@ -60,33 +61,48 @@ const SeasonManagementPage = () => {
         try { await cancelSeason(season._id).unwrap(); toast.current?.show({ severity: 'success', summary: 'בוטל', detail: 'התקופה בוטלה', life: 2200 }) } catch (error) { toast.current?.show({ severity: 'error', summary: 'שגיאה', detail: error?.data?.message || 'לא ניתן לבטל את התקופה', life: 3000 }) }
     }
 
-    return <div style={{ maxWidth: 1200, margin: '32px auto', padding: 16 }}>
+    return <div className="hp-page season-page">
         <Toast ref={toast} />
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', alignItems: 'center', marginBottom: 24 }}>
-            <div><h1>ניהול פירות עונתיים</h1><p>הגדרה גלובלית שמשפיעה על כל המוצרים באתר</p></div>
-            <Button label="רענן" icon="pi pi-refresh" outlined onClick={refetch} />
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 1fr) minmax(320px, 1fr)', gap: 24 }}>
-            <section style={{ border: '1px solid #e5e7eb', borderRadius: 12, padding: 20 }}>
-                <h2>{editingId ? 'עריכת תקופה' : 'הוספת תקופה'}</h2>
-                <form onSubmit={submit} style={{ display: 'grid', gap: 12 }}>
-                    <InputText value={form.fruitKey} onChange={(event) => updateField('fruitKey', event.target.value)} placeholder="fruitKey למשל mango" required />
-                    <InputText value={form.displayName} onChange={(event) => updateField('displayName', event.target.value)} placeholder="שם הפרי למשל מנגו" required />
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><Calendar value={form.validFrom} onChange={(event) => updateField('validFrom', event.value)} dateFormat="yy-mm-dd" placeholder="מתאריך" showIcon required /><Calendar value={form.validUntil} onChange={(event) => updateField('validUntil', event.value)} dateFormat="yy-mm-dd" placeholder="עד תאריך" showIcon required /></div>
-                    <Dropdown value={form.status} options={statuses} onChange={(event) => updateField('status', event.value)} />
-                    {form.status === 'premium' && <InputNumber value={form.priceAdjustment} onValueChange={(event) => updateField('priceAdjustment', event.value)} mode="currency" currency="ILS" locale="he-IL" min={0} placeholder="תוספת מחיר" />}
-                    <InputText value={form.customerMessage} onChange={(event) => updateField('customerMessage', event.target.value)} placeholder="הודעה ללקוח" />
-                    <InputTextarea value={form.internalNote} onChange={(event) => updateField('internalNote', event.target.value)} placeholder="הערה פנימית" rows={3} />
-                    <div style={{ display: 'flex', gap: 8 }}><Button type="submit" label={isCreating || isUpdating ? 'שומר...' : editingId ? 'עדכן תקופה' : 'שמור תקופה'} loading={isCreating || isUpdating} /><Button type="button" label="נקה" outlined onClick={() => { setForm(createEmptyForm()); setEditingId(null) }} /></div>
+        <header className="hp-page-head">
+            <div>
+                <span className="hp-eyebrow">ניהול</span>
+                <h1 className="hp-page-title">פירות עונתיים</h1>
+                <p className="hp-page-sub">הגדרה גלובלית שמשפיעה על כל המוצרים באתר.</p>
+            </div>
+            <Button label="רענון" icon="pi pi-refresh" className="p-button-outlined" onClick={refetch} />
+        </header>
+        <div className="season-grid">
+            <section className="hp-card hp-card-pad">
+                <h2 className="hp-section-title">{editingId ? 'עריכת תקופה' : 'הוספת תקופה'}</h2>
+                <form onSubmit={submit} className="hp-form">
+                    <div className="hp-field-row">
+                        <div className="hp-field"><label htmlFor="season-name">שם הפרי</label><InputText id="season-name" value={form.displayName} onChange={(event) => updateField('displayName', event.target.value)} placeholder="למשל מנגו" required /></div>
+                        <div className="hp-field"><label htmlFor="season-key">מזהה (fruitKey)</label><InputText id="season-key" value={form.fruitKey} onChange={(event) => updateField('fruitKey', event.target.value)} placeholder="למשל mango" required dir="ltr" /></div>
+                    </div>
+                    <div className="hp-field-row">
+                        <div className="hp-field"><label htmlFor="season-from">מתאריך</label><Calendar inputId="season-from" value={form.validFrom} onChange={(event) => updateField('validFrom', event.value)} dateFormat="yy-mm-dd" showIcon required /></div>
+                        <div className="hp-field"><label htmlFor="season-until">עד תאריך</label><Calendar inputId="season-until" value={form.validUntil} onChange={(event) => updateField('validUntil', event.value)} dateFormat="yy-mm-dd" showIcon required /></div>
+                    </div>
+                    <div className="hp-field-row">
+                        <div className="hp-field"><label htmlFor="season-status">סטטוס</label><Dropdown inputId="season-status" value={form.status} options={statuses} onChange={(event) => updateField('status', event.value)} /></div>
+                        {form.status === 'premium' && <div className="hp-field"><label htmlFor="season-price">תוספת מחיר</label><InputNumber inputId="season-price" value={form.priceAdjustment} onValueChange={(event) => updateField('priceAdjustment', event.value)} mode="currency" currency="ILS" locale="he-IL" min={0} /></div>}
+                    </div>
+                    <div className="hp-field"><label htmlFor="season-message">הודעה ללקוח</label><InputText id="season-message" value={form.customerMessage} onChange={(event) => updateField('customerMessage', event.target.value)} /></div>
+                    <div className="hp-field"><label htmlFor="season-note">הערה פנימית</label><InputTextarea id="season-note" value={form.internalNote} onChange={(event) => updateField('internalNote', event.target.value)} rows={3} /></div>
+                    <div className="hp-form-actions"><Button type="submit" className="hp-btn-dark" label={isCreating || isUpdating ? 'שומר...' : editingId ? 'עדכון תקופה' : 'שמירת תקופה'} loading={isCreating || isUpdating} /><Button type="button" label="ניקוי" className="p-button-text" onClick={() => { setForm(createEmptyForm()); setEditingId(null) }} /></div>
                 </form>
             </section>
-            <section style={{ border: '1px solid #e5e7eb', borderRadius: 12, padding: 20 }}>
-                <h2>Preview לפי תאריך</h2>
-                <Calendar value={previewDate} onChange={(event) => setPreviewDate(event.value)} dateFormat="yy-mm-dd" showIcon />
-                <div style={{ display: 'grid', gap: 8, marginTop: 16 }}>{Array.from(activePreview.values()).map((season) => <div key={season.fruitKey} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}><span>{season.displayName}</span><span><Tag value={statusLabels[season.status]} severity={season.status === 'premium' ? 'warning' : season.status === 'available' ? 'success' : 'danger'} /> {season.status === 'premium' && `+${season.priceAdjustment} ₪`}</span></div>)}{preview.length === 0 && <p>אין הגדרות פעילות בתאריך זה</p>}</div>
+            <section className="hp-card hp-card-pad">
+                <h2 className="hp-section-title">תצוגה לפי תאריך</h2>
+                <div className="hp-field"><label htmlFor="season-preview">תאריך</label><Calendar inputId="season-preview" value={previewDate} onChange={(event) => setPreviewDate(event.value)} dateFormat="yy-mm-dd" showIcon /></div>
+                <ul className="season-preview-list">{Array.from(activePreview.values()).map((season) => <li key={season.fruitKey}><span>{season.displayName}</span><span className="season-status"><Tag value={statusLabels[season.status]} severity={season.status === 'premium' ? 'warning' : season.status === 'available' ? 'success' : 'danger'} /> {season.status === 'premium' && <span className="hp-muted">+{season.priceAdjustment} ₪</span>}</span></li>)}</ul>
+                {preview.length === 0 && <p className="hp-empty">אין הגדרות פעילות בתאריך זה</p>}
             </section>
         </div>
-        <section style={{ marginTop: 24, display: 'grid', gap: 10 }}><h2>כל התקופות</h2>{isLoading ? <p>טוען...</p> : isError ? <Button label="נסה שוב" onClick={refetch} /> : seasons.map((season) => <div key={season._id} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr auto', gap: 12, alignItems: 'center', borderBottom: '1px solid #eee', padding: '12px 0' }}><div><strong>{season.displayName}</strong><small style={{ display: 'block' }}>{season.fruitKey}</small></div><span>{new Date(season.validFrom).toLocaleDateString('he-IL')} - {new Date(season.validUntil).toLocaleDateString('he-IL')}</span><span><Tag value={statusLabels[season.status]} /> {season.status === 'premium' && `+${season.priceAdjustment} ₪`} {!season.active && ' (מבוטל)'}</span><div style={{ display: 'flex', gap: 6 }}><Button icon="pi pi-pencil" rounded text onClick={() => startEdit(season)} tooltip="ערוך" /><Button icon="pi pi-ban" rounded text severity="danger" disabled={!season.active} onClick={() => cancel(season)} tooltip="בטל תקופה" /></div></div>)}</section>
+        <section className="hp-card hp-card-pad season-all">
+            <h2 className="hp-section-title">כל התקופות</h2>
+            {isLoading ? <p className="hp-empty">טוען...</p> : isError ? <Button label="נסה שוב" onClick={refetch} /> : seasons.map((season) => <div key={season._id} className={`season-row${season.active ? '' : ' is-cancelled'}`}><div><strong>{season.displayName}</strong><small className="hp-muted" dir="ltr">{season.fruitKey}</small></div><span className="season-dates">{new Date(season.validFrom).toLocaleDateString('he-IL')} – {new Date(season.validUntil).toLocaleDateString('he-IL')}</span><span className="season-status"><Tag value={statusLabels[season.status]} severity={season.status === 'premium' ? 'warning' : season.status === 'available' ? 'success' : 'danger'} /> {season.status === 'premium' && <span className="hp-muted">+{season.priceAdjustment} ₪</span>} {!season.active && <span className="hp-muted">(מבוטל)</span>}</span><div className="season-actions"><Button icon="pi pi-pencil" rounded text onClick={() => startEdit(season)} tooltip="עריכה" aria-label="עריכה" /><Button icon="pi pi-ban" rounded text severity="danger" disabled={!season.active} onClick={() => cancel(season)} tooltip="ביטול תקופה" aria-label="ביטול תקופה" /></div></div>)}
+        </section>
     </div>
 }
 

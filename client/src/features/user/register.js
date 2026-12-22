@@ -6,6 +6,8 @@ import { FloatLabel } from "primereact/floatlabel";
 import { Button } from 'primereact/button';
 import { Toast } from 'primereact/toast';
 import './Auth.css';
+
+const authImage = encodeURI(`${process.env.REACT_APP_API_URL ?? 'http://localhost:8888'}/מגש חורף.jpg`);
         
     
 
@@ -210,6 +212,12 @@ const submit= (e)=>{
     return (
         <div className="auth-container">
             <Toast ref={toast} />
+            <div className="auth-visual" aria-hidden="true" style={{ backgroundImage: `url("${authImage}")` }}>
+                <div className="auth-visual-copy">
+                    <span className="auth-visual-brand">happily</span>
+                    <p>מגשי פירות ועיצובים לאירועים, בהתאמה אישית לכל הזמנה.</p>
+                </div>
+            </div>
             <div className="auth-card">
                 <div className="auth-header">
                     <i className="pi pi-user-plus auth-icon"></i>

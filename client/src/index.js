@@ -9,6 +9,8 @@ import ErrorBoundary from './components/ErrorBoundary';
 import '/node_modules/primeflex/primeflex.css'
 import 'primeicons/primeicons.css';
 import "primereact/resources/themes/lara-light-cyan/theme.css";
+import "./styles/theme.css";
+import "./styles/admin.css";
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
     <ErrorBoundary>

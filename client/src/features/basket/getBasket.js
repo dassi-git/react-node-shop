@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { DataView } from 'primereact/dataview';
 import { Toast } from 'primereact/toast';
 import { Button } from 'primereact/button';
-import { Rating } from 'primereact/rating';
 import { Dialog } from 'primereact/dialog';
 import { useGetBasketQuery, useUpdeteProductMutation } from './basketSlise';
 import { useDeleteProductMutation } from "../basket/basketSlise";
@@ -112,7 +111,6 @@ export default function GetBasket() {
                     {/* Product Details */}
                     <div className="basket-item-details">
                         <h3 className="basket-item-name">{product.name}</h3>
-                        <Rating value={product.rating} readOnly cancel={false} className="basket-item-rating" />
                         <p className="basket-item-description">{product.body}</p>
                         {product.selectedOptions && Object.keys(product.selectedOptions).length > 0 && (
                             <div className="basket-item-options">
@@ -259,8 +257,9 @@ export default function GetBasket() {
             
             {/* Hero Section */}
             <div className="basket-hero">
-                <h1 className="basket-hero-title">סל הקניות שלי</h1>
-                <p className="basket-hero-subtitle">סקור את המוצרים שבחרת והשלם את ההזמנה</p>
+                <span className="hp-eyebrow">ההזמנה שלך</span>
+                <h1 className="basket-hero-title">סל הקניות</h1>
+                <p className="basket-hero-subtitle">בודקים את המוצרים שבחרתם וממשיכים לבקשת הצעת מחיר.</p>
             </div>
             
             <div className="basket-container">
@@ -277,11 +276,10 @@ export default function GetBasket() {
                         <i className="pi pi-shopping-cart basket-empty-icon"></i>
                         <h2 className="basket-empty-title">הסל שלך ריק</h2>
                         <p className="basket-empty-text">
-                            נראה שעדיין לא הוספת מוצרים לסל הקניות.<br />
-                            התחל לקנות עכשיו וגלה את המבחר המלא שלנו!
+                            עדיין לא נוספו מוצרים לסל. אפשר להתחיל מהקטלוג.
                         </p>
                         <Button 
-                            label="חזרה לחנות" 
+                            label="לכל המוצרים" 
                             icon="pi pi-arrow-left" 
                             className="basket-empty-button"
                             onClick={() => navigate('/allProduct')}
@@ -326,19 +324,19 @@ export default function GetBasket() {
                                     
                                     <div className="order-summary-content">
                                         <div className="order-summary-row">
-                                            <span className="order-summary-label">סכום ביניים:</span>
+                                            <span className="order-summary-label">סכום מוצרים</span>
                                             <span className="order-summary-value">{formatCurrency(products.reduce((sum, product) => sum + (product.price * product.quantity), 0))}</span>
                                         </div>
                                         
                                         <div className="order-summary-row">
-                                            <span className="order-summary-label">עלות משלוח:</span>
-                                            <span className="order-summary-value order-summary-shipping">חינם</span>
+                                            <span className="order-summary-label">משלוח</span>
+                                            <span className="order-summary-value order-summary-shipping">יפורט בהצעה</span>
                                         </div>
                                         
                                         <div className="order-summary-divider"></div>
                                         
                                         <div className="order-summary-row order-summary-total-row">
-                                            <span className="order-summary-total-label">סה״כ לתשלום:</span>
+                                            <span className="order-summary-total-label">סה״כ משוער</span>
                                             <span className="order-summary-total-value">{formatCurrency(products.reduce((sum, product) => sum + (product.price * product.quantity), 0))}</span>
                                         </div>
                                     </div>
@@ -351,8 +349,8 @@ export default function GetBasket() {
                                     />
                                     
                                     <div className="order-summary-info">
-                                        <i className="pi pi-shield"></i>
-                                        <span>תשלום מאובטח ב-SSL</span>
+                                        <i className="pi pi-info-circle"></i>
+                                        <span>המחיר הסופי נקבע בהצעת המחיר, ומאושר על ידכם לפני התשלום.</span>
                                     </div>
                                 </div>
                             </div>
