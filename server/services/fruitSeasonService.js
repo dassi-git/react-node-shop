@@ -13,6 +13,16 @@ const isFruitOption = (option) => {
     return name.includes('fruit') || name.includes('פרי') || name.includes('פירות')
 }
 
+// Option validation keeps only the product's customizationOptions, so the fruits a customer
+// picked for a "choose your fruits" tray are carried over here, or the seasonal check sees none.
+const keepCustomerFruits = (product, selectedOptions = {}, normalized = {}) => {
+    const fruitConfiguration = product.fruitConfiguration
+    if (!fruitConfiguration?.enabled || fruitConfiguration.selectionMode !== 'customer') return normalized
+    const fruits = selectedOptions.fruits
+    normalized.fruits = (Array.isArray(fruits) ? fruits : (fruits ? [fruits] : [])).map(String)
+    return normalized
+}
+
 const resolveSeasonalSelections = async (product, selectedOptions = {}, date = new Date()) => {
     const seasonMap = await getSeasonMap(date)
     const snapshots = []
@@ -43,4 +53,4 @@ const resolveSeasonalSelections = async (product, selectedOptions = {}, date = n
     return { adjustment, snapshots }
 }
 
-module.exports = { resolveSeasonalSelections, isFruitOption }
+module.exports = { resolveSeasonalSelections, isFruitOption, keepCustomerFruits }

@@ -150,3 +150,33 @@ test('basket keeps different customization selections as separate priced items',
     assert.deepEqual(customizedItems.map((item) => item.selectedOptions.גודל), [['small'], ['large', 'gift']])
     assert.deepEqual(customizedItems.map((item) => item.optionPriceAdjustment).sort((a, b) => a - b), [2, 11])
 })
+
+test('basket keeps the fruits a customer picked for a choose-your-fruits tray', async () => {
+    const fruitTray = await Product.create({
+        name: 'Choose Your Fruits Tray',
+        price: 179,
+        quantity: 5,
+        productExist: 'INSTOCK',
+        inventoryStatus: 'INSTOCK',
+        fruitConfiguration: {
+            enabled: true,
+            selectionMode: 'customer',
+            selectionCount: 3,
+            fruits: [{ fruitKey: 'watermelon', displayName: 'אבטיח' }, { fruitKey: 'melon', displayName: 'מלון' }, { fruitKey: 'grapes', displayName: 'ענבים' }, { fruitKey: 'kiwi', displayName: 'קיווי' }]
+        }
+    })
+
+    const added = await request(`/api/basket/${fruitTray._id}`, jsonOptions('PUT', {
+        selectedOptions: { fruits: ['watermelon', 'grapes', 'melon'] }
+    }))
+    assert.equal(added.response.status, 200, added.body.message)
+
+    const stored = await Basket.findOne({ userId: user._id }).lean()
+    const item = stored.Products.find((product) => product.type.toString() === fruitTray._id.toString())
+    assert.deepEqual(item.selectedOptions.fruits, ['watermelon', 'grapes', 'melon'])
+
+    const tooFew = await request(`/api/basket/${fruitTray._id}`, jsonOptions('PUT', {
+        selectedOptions: { fruits: ['watermelon'] }
+    }))
+    assert.equal(tooFew.response.status, 400)
+})

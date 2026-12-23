@@ -1,7 +1,7 @@
 const Basket = require("../models/Basket")
 const Product = require("../models/Product")
 const mongoose = require('mongoose')
-const { resolveSeasonalSelections } = require('../services/fruitSeasonService')
+const { resolveSeasonalSelections, keepCustomerFruits } = require('../services/fruitSeasonService')
 
 const validateOptions = (product, selectedOptions = {}) => {
     const normalized = {}
@@ -18,7 +18,7 @@ const validateOptions = (product, selectedOptions = {}) => {
         adjustment += validValues.reduce((sum, value) => sum + Number(value?.priceAdjustment || 0), 0)
         if (option.selectionType === 'multiple' && values.length > 1) adjustment += (values.length - 1) * Number(option.additionalSelectionPrice || 0)
     }
-    return { selectedOptions: normalized, adjustment }
+    return { selectedOptions: keepCustomerFruits(product, selectedOptions, normalized), adjustment }
 }
 
 const getId = async (req, res) => {

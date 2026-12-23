@@ -4,7 +4,7 @@ const Product = require('../models/Product')
 const Payment = require('../models/Payment')
 const Basket = require('../models/Basket')
 const mongoose = require('mongoose')
-const { resolveSeasonalSelections } = require('../services/fruitSeasonService')
+const { resolveSeasonalSelections, keepCustomerFruits } = require('../services/fruitSeasonService')
 const User = require('../models/User')
 const { sendNewOrderAdminEmail } = require('../config/emailService')
 
@@ -66,7 +66,7 @@ const resolveSelectedOptions = (product, selectedOptions = {}) => {
         adjustment += values.reduce((sum, value) => sum + Number(value?.priceAdjustment || 0), 0)
         if (option.selectionType === 'multiple' && selected.length > 1) adjustment += (selected.length - 1) * Number(option.additionalSelectionPrice || 0)
     }
-    return { selectedOptions: normalized, adjustment }
+    return { selectedOptions: keepCustomerFruits(product, selectedOptions, normalized), adjustment }
 }
 
 const createOrder = async (req, res) => {
