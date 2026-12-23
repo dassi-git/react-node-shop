@@ -12,21 +12,29 @@ so customers **request a quote**, an admin prices it, and the customer pays only
 **Live demo:** https://happily-events.vercel.app – demo data only; the payment step and image upload are turned off.
 
 <p align="center">
-  <img src="docs/demo.gif" alt="Customer configures a platter and requests a quote; the admin prices it; the customer accepts" width="900">
+  <img src="docs/demo.gif" alt="Home page and gallery; the customer picks three fruits for a tray and requests a quote; the admin prices it; the customer accepts" width="900">
 </p>
 <p align="center"><sub>Demo with Hebrew and English subtitles · <a href="docs/demo.webm">sharper video (webm)</a></sub></p>
 
 ## Features
 
+**Site**
+- Magazine-style home page with rotating hero photos, a filterable gallery of past work with a lightbox, About and FAQ pages
+- Responsive design with gentle motion, a pinned buy bar on phones and lighter images on small screens
+- Accessibility statement, skip link and labelled icon buttons; privacy policy and terms, accepted at registration
+- Link previews, page titles, `sitemap.xml` and `robots.txt` for search engines
+
 **Customers**
-- Product catalog with filtering, product pages and configurable options (fruit selection, size, extras)
+- Product catalog with filtering, product pages with photo zoom and configurable options (size, extras)
+- "Choose your fruits" trays – the customer picks a set number of fruits, checked against what is in season on the delivery date
+- Order steps shown from basket to payment
 - Basket kept on the server, quote requests, order history and status tracking
 - Accept or reject quotes, then pay (Stripe Checkout, test mode)
 - Registration, login, profile and password reset by email
 
 **Admins**
 - Product, bundle and user management, with image upload
-- Quote management: price incoming requests and send quotes
+- Quote management: price incoming requests and send quotes, with an email to the business for each new request
 - Order management with a full status history
 - Seasonal fruit management – which fruits are available, and their price adjustment, by date range
 
@@ -54,6 +62,7 @@ flowchart LR
 - **Hardening** – Helmet, CORS allow-list, request size limit, upload type and size checks, error details hidden in production.
 - **Payments** – Stripe webhook signatures are verified before an order is marked as paid.
 - **Logging** – Winston, with `GET /health` (process) and `GET /ready` (database) endpoints.
+- **Backups** – the database is backed up every night by GitHub Actions, encrypted before upload (see [Backups](#backups)).
 
 ## Tests
 
