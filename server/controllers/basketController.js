@@ -21,6 +21,19 @@ const validateOptions = (product, selectedOptions = {}) => {
     return { selectedOptions: keepCustomerFruits(product, selectedOptions, normalized), adjustment }
 }
 
+// Human-readable names for the stored option values, e.g. { name: 'פירות', value: 'אבטיח, ענבים' }
+const describeOptions = (product, selectedOptions = {}) => Object.entries(selectedOptions)
+    .filter(([, value]) => Array.isArray(value) ? value.length > 0 : Boolean(value))
+    .map(([name, value]) => {
+        const values = Array.isArray(value) ? value : [value]
+        if (name === 'fruits') {
+            const fruits = product.fruitConfiguration?.fruits || []
+            return { name: 'פירות', value: values.map((key) => fruits.find((fruit) => fruit.fruitKey === key)?.displayName || key).join(', ') }
+        }
+        const option = (product.customizationOptions || []).find((item) => item.name === name)
+        return { name, value: values.map((key) => option?.values.find((item) => item.value === key)?.label || key).join(', ') }
+    })
+
 const getId = async (req, res) => {
     try {
         if (mongoose.connection.readyState !== 1) {
@@ -29,7 +42,7 @@ const getId = async (req, res) => {
         const userId = req.user._id
         const myBasket = await Basket.findOne({ userId: userId }).populate({
             path: 'Products.type',
-            select: 'name price body image productExist' 
+            select: 'name price body image productExist customizationOptions fruitConfiguration'
         });
         
         if (!myBasket) {
@@ -40,8 +53,10 @@ const getId = async (req, res) => {
             if (!item.type) {
                 return null;
             }
+            const { customizationOptions, fruitConfiguration, ...product } = item.type.toObject()
             return {
-                ...item.type.toObject(),
+                ...product,
+                optionLabels: describeOptions({ customizationOptions, fruitConfiguration }, item.selectedOptions || {}),
                 quantity: item.quantity,
                 price: Number(item.type.price || 0) + Number(item.optionPriceAdjustment || 0),
                 selectedOptions: item.selectedOptions || {},

@@ -117,8 +117,8 @@ export default function GetBasket() {
                         <p className="basket-item-description">{product.body}</p>
                         {product.selectedOptions && Object.keys(product.selectedOptions).length > 0 && (
                             <div className="basket-item-options">
-                                {Object.entries(product.selectedOptions).map(([name, value]) => (
-                                    <div key={name}><strong>{name}:</strong> {Array.isArray(value) ? value.join(', ') : value}</div>
+                                {(product.optionLabels || Object.entries(product.selectedOptions).map(([name, value]) => ({ name, value: Array.isArray(value) ? value.join(', ') : value }))).map(({ name, value }) => (
+                                    <div key={name}><strong>{name}:</strong> {value}</div>
                                 ))}
                                 {(product.seasonalSnapshot || []).map((season) => (
                                     <div key={season.fruitKey}><strong>עונתיות:</strong> {season.displayName} {season.status === 'premium' ? `(+${season.priceAdjustment} ₪)` : ''}</div>

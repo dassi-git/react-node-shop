@@ -175,6 +175,10 @@ test('basket keeps the fruits a customer picked for a choose-your-fruits tray', 
     const item = stored.Products.find((product) => product.type.toString() === fruitTray._id.toString())
     assert.deepEqual(item.selectedOptions.fruits, ['watermelon', 'grapes', 'melon'])
 
+    const listed = await request('/api/basket', { headers: authHeaders })
+    const listedTray = listed.body.find((product) => product.name === 'Choose Your Fruits Tray')
+    assert.deepEqual(listedTray.optionLabels, [{ name: 'פירות', value: 'אבטיח, ענבים, מלון' }])
+
     const tooFew = await request(`/api/basket/${fruitTray._id}`, jsonOptions('PUT', {
         selectedOptions: { fruits: ['watermelon'] }
     }))

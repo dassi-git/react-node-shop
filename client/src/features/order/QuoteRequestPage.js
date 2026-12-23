@@ -120,9 +120,12 @@ const QuoteRequestPage = () => {
     }
 
     const basketTotal = basket.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1), 0)
-    const describeOptions = (item) => (item.selectedOptions && Object.keys(item.selectedOptions).length > 0
-        ? Object.entries(item.selectedOptions).map(([name, value]) => `${name}: ${Array.isArray(value) ? value.join(', ') : value}`).join(' | ')
-        : '')
+    const describeOptions = (item) => {
+        if (item.optionLabels) return item.optionLabels.map(({ name, value }) => `${name}: ${value}`).join(' | ')
+        return item.selectedOptions && Object.keys(item.selectedOptions).length > 0
+            ? Object.entries(item.selectedOptions).map(([name, value]) => `${name}: ${Array.isArray(value) ? value.join(', ') : value}`).join(' | ')
+            : ''
+    }
 
     return (
         <div className="hp-page quote-page">
