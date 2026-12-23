@@ -177,6 +177,16 @@ describe('Footer and call button', () => {
         expect(within(footer).getByRole('link', { name: 'כל המוצרים' })).toHaveAttribute('href', '/allProduct')
         expect(screen.getByRole('link', { name: /חייגו אלינו/ })).toHaveAttribute('href', 'tel:0527194680')
     })
+
+    it('credits the site to its developer, linking to her GitHub in a new tab', () => {
+        renderApp('/')
+        const footer = screen.getByRole('contentinfo')
+        expect(within(footer).getByText(/עיצוב ופיתוח/)).toBeInTheDocument()
+        const credit = within(footer).getByRole('link', { name: /הדסה מילר/ })
+        expect(credit).toHaveAttribute('href', 'https://github.com/dassi-git')
+        expect(credit).toHaveAttribute('target', '_blank')
+        expect(credit).toHaveAttribute('rel', expect.stringContaining('noopener'))
+    })
 })
 
 describe('Access control', () => {

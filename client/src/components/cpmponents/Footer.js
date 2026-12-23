@@ -32,6 +32,12 @@ const Footer = () => (
                 <Link to="/privacy">מדיניות פרטיות</Link>
                 <Link to="/accessibility">הצהרת נגישות</Link>
             </nav>
+            <span className="footer-credit">
+                עיצוב ופיתוח:{' '}
+                <a href="https://github.com/dassi-git" target="_blank" rel="noopener noreferrer" aria-label="הדסה מילר ב-GitHub (נפתח בכרטיסייה חדשה)">
+                    הדסה מילר
+                </a>
+            </span>
         </div>
     </footer>
 )
